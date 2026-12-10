@@ -5,6 +5,14 @@ provenance, and the preserved exploratory scaffold.
 
 Production: https://replication-dashboard.vercel.app
 
+## Deploying
+
+Pushes to `main` deploy this folder to production through Vercel's GitHub
+integration, and the repository-root `vercel.json` points Vercel at it. Pushes
+to other branches get preview deployments, which need a Vercel login to view.
+A manual `vercel deploy --prod` from this folder still works, but the next
+push to `main` replaces it.
+
 ## Commands
 
 ```bash

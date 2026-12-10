@@ -445,7 +445,8 @@ python3 scripts/run_paper2022_best_reading.py --config configs/paper2022_best_re
 
   The export writes only summary statistics, the digitised Fig. 2 markers and
   mean simulated series, with repository-relative paths. It stops if the
-  evidence file changed after the run.
+  evidence file changed after the run. Pushing the result to `main` publishes
+  it at https://replication-dashboard.vercel.app (see the dashboard README).
 
 ## Outputs
 
