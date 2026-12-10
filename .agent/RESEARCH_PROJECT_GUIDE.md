@@ -55,19 +55,22 @@ a faithful replication.
 
 ## Observed Cascade Reconstruction
 
-Phase 2 reconstructs observed validation targets from ACL2017 propagation trees.
+Phase 2 is a preserved exploratory scaffold, not the strict validation path. It
+reconstructs approximate targets from ACL2017 propagation trees.
 Each tree edge becomes an event row. The `ROOT -> source` edge is preserved as a
 `source` event for lineage but excluded from observed `Phi` by default.
 
 - Default time bin: hourly, using `floor(delay_minutes / 60)`.
-- Default `Phi` denominator: `n_agents=1000`, matching the paper's baseline ABM
-  population as an approximation.
+- Legacy `Phi` denominator: `n_agents=1000`; this approximation is ineligible
+  for strict validation.
+- Strict observed `Phi` uses `(1000 / 100) × mean real followers` for each case,
+  counts the source once, and fails closed when follower metadata is absent.
 - False cases are padded to 80 timesteps; the non-rumor case is padded to 40
   timesteps.
 - Generated observed outputs live under `outputs/phase2_observed_cascades/` and
   should remain ignored by Git.
 
-## Phase 3 Model-Fidelity Upgrade
+## Legacy Phase 3 Model-Fidelity Upgrade
 
 Phase 3 keeps the dependency-light synthetic network but makes the simulated
 mechanism more faithful and inspectable:
@@ -86,7 +89,7 @@ Phase 3 is still not calibrated against real follower networks or cascade
 curves. Treat it as the model-fidelity baseline that Phase 4 will fit and
 validate against Phase 2 observed targets.
 
-## Phase 4 Chronological Calibration
+## Legacy Phase 4 Chronological Calibration
 
 Phase 4 calibrates the chronological-feed baseline against Phase 2 observed
 `Phi` targets:
@@ -104,7 +107,7 @@ This phase establishes an executable validation workflow. It should not be
 treated as final paper replication quality until the search space, simulation
 count, and model assumptions are reviewed.
 
-## Phase 5 Case-Study Counterfactuals
+## Legacy Phase 5 Case-Study Counterfactuals
 
 Phase 5 is aligned with the paper's case-study design:
 

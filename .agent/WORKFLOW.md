@@ -13,6 +13,10 @@ Use this as the default operating loop for coding-agent work.
 
 ## Project Stages
 
+Stages 1–7 below describe the preserved exploratory scaffold and are not a
+successful replication. Strict work proceeds in the isolated `paper2022`
+workflow and must remain evidence-gated.
+
 1. Preliminary docs: curate agent instructions, project brief, workflow, research
    guide, data rules, and task log.
 2. Synthetic MVP replication: implement a minimal Python ABM using synthetic
@@ -31,11 +35,11 @@ Use this as the default operating loop for coding-agent work.
    synthetic Barabasi-Albert network setup, add sampled feed sizes, Bayesian
    belief updates, background posts, verified influence, and network/cascade
    provenance snapshots.
-8. Paper-style outputs: generate figures, tables, and narrative method notes
-   for replication results.
-9. Full-dataset robustness and extension experiments: test broader ACL2017 and
-   FakeNewsNet summaries, then add NLP, SNA, or recommender-system extensions
-   only after the replication baseline is stable.
+8. Strict Paper-2022 replay: resolve ledger blockers, run exactly five
+   same-world feed comparisons, and generate evidence-aware Tables 4/5/7 and
+   Figure 2–9 data artifacts.
+9. Separate robustness and extensions: run the distinct 50-run analysis, then
+   add NLP, SNA, or recommender-system extensions only after strict eligibility.
 
 ## Before Editing
 

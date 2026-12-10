@@ -1,4 +1,7 @@
 {
+  "profile": "legacy_phase6",
+  "claim_eligibility": "exploratory_not_replicated",
+  "paper_probability_input_status": "configured_from_paper",
   "project": {
     "name": "social-feed-abm-replication",
     "phase": "phase6_replication_fidelity_repair"
@@ -85,7 +88,7 @@
       "case_name": "false_tupac_hiding",
       "feed_algorithm": "chronological",
       "metric": "p_online",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.10714111,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -93,7 +96,7 @@
       "case_name": "false_tupac_hiding",
       "feed_algorithm": "chronological",
       "metric": "p_reshare",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.03669678,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -101,7 +104,7 @@
       "case_name": "false_tupac_hiding",
       "feed_algorithm": "chronological",
       "metric": "p_reject",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.01459229,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -109,7 +112,7 @@
       "case_name": "nonrumor_justin_bieber_loving_himself",
       "feed_algorithm": "chronological",
       "metric": "p_online",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.06335449,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -117,7 +120,7 @@
       "case_name": "nonrumor_justin_bieber_loving_himself",
       "feed_algorithm": "chronological",
       "metric": "p_reshare",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.0770166,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -125,7 +128,7 @@
       "case_name": "nonrumor_justin_bieber_loving_himself",
       "feed_algorithm": "chronological",
       "metric": "p_reject",
-      "paper_table": "B.1/B.2",
+      "paper_table": "3",
       "target_value": 0.06335449,
       "note": "Paper-reported calibrated probability transcribed into Phase 4 config."
     },
@@ -133,25 +136,25 @@
       "case_name": "false_helric_fredou",
       "feed_algorithm": "chronological",
       "metric": "p_online",
-      "paper_table": "B.1/B.2",
+      "paper_table": "6",
       "target_value": 0.1000195,
-      "note": "Paper-reported calibrated probability from the replication planning notes."
+      "note": "Paper-reported appendix-confirmation probability from Table 6."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "chronological",
       "metric": "p_reshare",
-      "paper_table": "B.1/B.2",
+      "paper_table": "6",
       "target_value": 0.02094727,
-      "note": "Paper-reported calibrated probability from the replication planning notes."
+      "note": "Paper-reported appendix-confirmation probability from Table 6."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "chronological",
       "metric": "p_reject",
-      "paper_table": "B.1/B.2",
+      "paper_table": "6",
       "target_value": 0.00696533,
-      "note": "Paper-reported calibrated probability from the replication planning notes."
+      "note": "Paper-reported appendix-confirmation probability from Table 6."
     },
     {
       "case_name": "false_tupac_hiding",
@@ -301,73 +304,73 @@
       "case_name": "false_helric_fredou",
       "feed_algorithm": "popularity",
       "metric": "change_phi_avg",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 1.23,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "popularity",
       "metric": "change_phi_max",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.0,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "popularity",
       "metric": "change_belief_purity",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.31,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "belief",
       "metric": "change_phi_avg",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.52,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "belief",
       "metric": "change_phi_max",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.0,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "belief",
       "metric": "change_belief_purity",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.94,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "random",
       "metric": "change_phi_avg",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": -0.43,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "random",
       "metric": "change_phi_max",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.0,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     },
     {
       "case_name": "false_helric_fredou",
       "feed_algorithm": "random",
       "metric": "change_belief_purity",
-      "paper_table": "B.2",
+      "paper_table": "7",
       "target_value": 0.47,
-      "note": "Table B.2 additional false case-study relative change."
+      "note": "Table 7 appendix-confirmation relative change."
     }
   ],
   "verdict": {

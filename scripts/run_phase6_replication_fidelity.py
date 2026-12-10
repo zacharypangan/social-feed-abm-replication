@@ -26,6 +26,10 @@ from social_feed_abm.simulation import SimulationParams, run_simulation, summari
 def main() -> int:
     config_path = _config_path()
     config = load_config(config_path)
+    if config.get("profile") != "legacy_phase6":
+        raise ValueError(
+            "Phase 6 may only run with the explicitly labelled legacy_phase6 profile."
+        )
     output_dir = REPO_ROOT / config["data"]["output_dir"]
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -114,9 +118,15 @@ def main() -> int:
         cascade_snapshots[selected["case_name"]] = snapshot
         _write_json(case_output_dir / "cascade_snapshot.json", snapshot)
 
+    input_provenance_rows = _input_provenance_rows(config["paper_targets"])
+    outcome_targets = [
+        target
+        for target in config["paper_targets"]
+        if str(target.get("metric", "")).startswith("change_")
+    ]
     verdict_rows = replication_verdict_rows(
         all_actual_target_rows,
-        config["paper_targets"],
+        outcome_targets,
         match_tolerance=config["verdict"]["match_tolerance"],
         directional_tolerance=config["verdict"]["directional_tolerance"],
     )
@@ -127,6 +137,8 @@ def main() -> int:
     _write_json(output_dir / "paper_table_rows.json", all_paper_rows)
     _write_csv(output_dir / "paper_table_rows.csv", all_paper_rows)
     _write_json(output_dir / "actual_target_rows.json", all_actual_target_rows)
+    _write_json(output_dir / "input_provenance.json", input_provenance_rows)
+    _write_csv(output_dir / "input_provenance.csv", input_provenance_rows)
     _write_json(output_dir / "replication_verdicts.json", verdict_rows)
     _write_csv(output_dir / "replication_verdicts.csv", verdict_rows)
     _write_json(output_dir / "network_snapshots.json", network_snapshots)
@@ -135,15 +147,18 @@ def main() -> int:
         output_dir / "manifest.json",
         {
             "config": str(config_path),
+            "profile": config["profile"],
+            "claim_eligibility": config["claim_eligibility"],
             "phase": config["project"]["phase"],
             "output_dir": str(output_dir),
             "simulation": config["simulation"],
             "model_fidelity": config["model_fidelity"],
             "assumptions": [
-                "Phase 6 uses paper-reported calibrated probabilities where available.",
+                "Phase 6 is an exploratory legacy replay and is not eligible for a replication claim.",
+                "Paper-reported probabilities are input provenance, not replication matches.",
                 "The synthetic agent network is a Barabasi-Albert directed projection, not an observed follower graph.",
                 "The observed cascade visualization uses ACL2017 propagation trees, not follower-network edges.",
-                "Paper target table values that have not been transcribed are marked blocked in the verdict matrix.",
+                "Legacy outcome verdicts are point-estimate diagnostics, not strict evidence gates.",
                 "FakeNewsNet remains parameter context only because local files do not expose verified-user activity.",
             ],
         },
@@ -154,10 +169,14 @@ def main() -> int:
         all_summary_rows,
         all_relative_rows,
         verdict_rows,
+        input_provenance_rows,
         network_snapshots,
         cascade_snapshots,
     )
-    print(f"Wrote Phase 6 fidelity outputs to {output_dir.relative_to(REPO_ROOT)}")
+    print(
+        "Wrote exploratory legacy_phase6 outputs to "
+        f"{output_dir.relative_to(REPO_ROOT)}"
+    )
     return 0
 
 
@@ -266,16 +285,6 @@ def _actual_target_rows(
                     "actual_value": row[metric],
                 }
             )
-        if row["feed_algorithm"] == "chronological":
-            for metric in ("p_online", "p_reshare", "p_reject"):
-                rows.append(
-                    {
-                        "case_name": row["case_name"],
-                        "feed_algorithm": row["feed_algorithm"],
-                        "metric": metric,
-                        "actual_value": row[metric],
-                    }
-                )
     relative_metric_map = {
         "change_phi_avg": "phi_avg_mean_relative_change",
         "change_phi_max": "phi_max_mean_relative_change",
@@ -294,21 +303,41 @@ def _actual_target_rows(
     return rows
 
 
+def _input_provenance_rows(
+    paper_targets: list[dict[str, Any]],
+) -> list[dict[str, object]]:
+    return [
+        {
+            "case_name": target["case_name"],
+            "feed_algorithm": target["feed_algorithm"],
+            "metric": target["metric"],
+            "configured_value": target["target_value"],
+            "paper_table": target["paper_table"],
+            "status": "configured_from_paper",
+            "note": target.get("note", ""),
+        }
+        for target in paper_targets
+        if str(target.get("metric", "")).startswith("p_")
+    ]
+
+
 def _update_dashboard_data(
     dashboard_path: Path,
     config: dict[str, Any],
     summary_rows: list[dict[str, object]],
     relative_rows: list[dict[str, object]],
     verdict_rows: list[dict[str, object]],
+    input_provenance_rows: list[dict[str, object]],
     network_snapshots: dict[str, object],
     cascade_snapshots: dict[str, object],
 ) -> None:
     data = json.loads(dashboard_path.read_text(encoding="utf-8"))
-    data["project"]["status"] = "Phase 6 complete; table transcription still needed"
+    data["project"]["status"] = "paper_literal blocked: unresolved model evidence"
+    data["project"]["updated"] = "2026-07-29"
     data["phases"] = [
         {
             **phase,
-            "status": "complete" if phase["name"].startswith("Phase 6:") else phase["status"],
+            "status": "exploratory",
             "description": (
                 "Added paper-probability repair runs, Barabasi-Albert network snapshots, "
                 "observed cascade snapshots, and target-verdict tracking."
@@ -324,30 +353,35 @@ def _update_dashboard_data(
         for phase in data["phases"]
     ]
     data["phase6"] = {
+        "profile": "legacy_phase6",
+        "claim_eligibility": "exploratory_not_replicated",
         "summary_rows": summary_rows,
         "relative_rows": relative_rows,
         "verdict_rows": verdict_rows,
+        "input_provenance_rows": input_provenance_rows,
         "network_snapshots": network_snapshots,
         "cascade_snapshots": cascade_snapshots,
         "model_fidelity": config["model_fidelity"],
         "known_limitations": [
-            "Exact paper table targets for Tables 3, 4, and 5 still need transcription.",
-            "Observed follower-network edges are unavailable in the local ACL2017 files.",
-            "Bayesian update is a paper-aligned approximation pending exact equation-level audit.",
+            "Phase 6 is exploratory and does not implement the paper state machine.",
+            "Twenty-four of 27 intervention outcomes diverge from Tables 4, 5, and 7.",
+            "Its Bayesian, probability-spread, verified-user, history, and popularity settings are unsupported assumptions.",
         ],
     }
     for item in data["faithfulness"]:
         if item["name"] == "Social network ABM":
+            item["status"] = "blocked"
             item["assessment"] = (
-                "Phase 6 uses a deterministic Barabasi-Albert directed projection "
-                "with diagnostics and dashboard snapshots; it is still synthetic, "
-                "not calibrated to observed follower edges."
+                "Legacy Phase 6 uses an assumed Barabasi-Albert projection for "
+                "visualization; the strict construction and scheduling details "
+                "remain unresolved."
             )
         if item["name"] == "Agent belief modeling":
+            item["status"] = "blocked"
             item["assessment"] = (
-                "Phase 6 adds Bayesian-style belief updates, background posts, "
-                "sampled feed sizes, and verified influence; exact equation-level "
-                "paper parity remains an audit item."
+                "Legacy Phase 6 uses unsupported Bayesian-style, background-post, "
+                "feed-size, and verified-user assumptions; strict belief parameters "
+                "remain unresolved."
             )
     _merge_phase6_cases(data, summary_rows, relative_rows, network_snapshots, cascade_snapshots)
     dashboard_path.write_text(

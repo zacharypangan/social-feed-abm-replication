@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "evidence_id": "gausen-luk-guo-2022-best-reading",
+  "profile": "paper_best_reading",
+  "created": "2026-12-10",
+  "purpose": "Record every reading used by the paper_best_reading profile, with its source in the manuscript, how it was recovered, and the alternatives tested as sensitivity variants. The profile is a documented best reading of the paper, not an author-confirmed or literal replication.",
+  "strict_ledger_relation": "This file does not change any status in experiments/paper2022/fidelity_ledger.json. paper_literal stays fail-closed. Items here cite the ledger items they bear on through ledger_items.",
+  "paper": {
+    "title": "Using Agent-Based Modelling to Evaluate the Impact of Algorithmic Curation on Social Media",
+    "authors": ["Anna Gausen", "Wayne Luk", "Ce Guo"],
+    "year": 2022,
+    "doi": "10.1145/3546915",
+    "source_url": "https://spiral.imperial.ac.uk/server/api/core/bitstreams/f88c1285-e7cd-4a8d-ac9b-fcdc3f412bbc/content",
+    "sha256": "eeadac5ff522afffbb431f94b0a32008a300603861db09b89d2ec250d8e94aa6",
+    "byte_length": 1477621,
+    "re_verified": "2026-12-10"
+  },
+  "predecessor_source": {
+    "citation": "Gausen, Luk and Guo (2021), Can We Stop Fake News? Using Agent-Based Modelling to Evaluate Countermeasures for Misinformation on Social Media. Workshop Proceedings of the 15th International AAAI Conference on Web and Social Media (ICWSM), MEDIATE 2021 workshop. Cited as [17] in the 2022 paper.",
+    "doi": "10.36190/2021.63",
+    "source_url": "https://workshop-proceedings.icwsm.org/pdf/2021_63.pdf",
+    "sha256": "46a885cd4fd10d234e4ad6df1ada73f444951d58fd02f42284196a505856ff76",
+    "byte_length": 427865,
+    "pages": 5,
+    "status": "obtained",
+    "retrieved": "2026-12-10",
+    "attempts": "2026-12-10: the Imperial-hosted PDF (www.doc.ic.ac.uk/~cg1710/pub/mt21ag.pdf) returned HTTP 404 and dblp blocked automated access. The MEDIATE 2021 programme page (digitalmediasig.github.io/Mediate2021) links the DOI, which resolves to the ICWSM workshop-proceedings abstract page and the PDF above. The PDF is not stored in the repository (AAAI copyright). No author contact has been made.",
+    "relevance": "The 2022 paper says it extends the [17] model with newsfeed curation and belief metrics (Contributions, p.2), and that its four agent states come from [17] (Section 3.1, p.6).",
+    "model_summary": "[17] extends the Serrano and Iglesias (2016) model with influential agents and countermeasures. It has the same four states, and cured agents stop sharing. It has no newsfeed, posting probability, N_posts or belief values. Each timestep every believer tries to convert each susceptible neighbour with P_inf, and an exposed neighbour may become a denier with P_deny instead. Deniers try to vaccinate susceptible neighbours (P_vacc) and to cure believing neighbours (P_deny). Influential agents raise their conversion or vaccination probability by P_infl. Runs use 10,000 agents and 10 simulations, and the probabilities are tuned by minimising RMSE against the data.",
+    "settles": [
+      "Units: [17] reports its spread metric as a percentage of the population. Its Table 2 row is 'Init. Inf %', and its Fig. 1 reports RMSE 8.70 with NRMSE 0.17, a range of about 51 that a 0-1 proportion cannot have. Read the same way, the 2022 Phi is 100 x N_tweets / N_agents and the 2022 Table 2 seed values are percentages. See phi_simulated_denominator, initial_sharers_and_seed_step and observed_denominators.",
+      "Reshare unit: [17] gives every believer-susceptible neighbour pair a conversion trial every timestep. A susceptible agent is therefore tested once per exposure, as in per_item and Fig. 1. Nothing in [17] supports per_view."
+    ],
+    "does_not_settle": [
+      "Newsfeed mechanics (feed pool, ranking, N_posts, posting): [17] has no newsfeed.",
+      "The network: [17] gives no generator, degree or direction.",
+      "Probability distributions and the Bayesian update: [17] uses single probability values and models no beliefs.",
+      "Verified users: [17]'s influential agents get an additive boost P_infl, but their share of the population is not given."
+    ],
+    "open_question": "[17] limits spread through its deny pathway: exposed neighbours can become deniers, and deniers vaccinate and cure. The 2022 paper keeps the deny state, defined as agents who have seen and not believed the story (Section 3.1, p.6), but Table 3 has no deny or vaccination probability and Fig. 1 updates state only after a retweet. In the best reading deny is unreachable, so only P_reject and the feed cap limit per-item spread. A reading in which a susceptible agent that views the story without retweeting it becomes a denier was later declared and run as the exploratory deny_on_exposure block; see design_history."
+  },
+  "design_history": [
+    "2026-12-10: the primary reading (readings block of configs/paper2022_best_reading.json) was declared before any run of this profile.",
+    "2026-12-10: a two-run smoke test of the primary reading on the Tupac case showed chronological Phi rising from 0.7 to about 10 per step (about 800 believers by step 79), while the paper's Fig. 2 run stays near 0.1 per step. Under per-item resharing with persistent believers, each believer converts about 0.16 neighbours per step, so chronological spread is supercritical.",
+    "2026-12-10: in response, and before any grid result was seen, the mechanism grid (network x reshare_unit x feed_unit), the Fig. 2 selection rule and the robustness variants were declared in the config. Tables 4, 5 and 7 are not used to select a reading.",
+    "2026-12-10: a one-run smoke test of the runner (written to a scratch directory, not kept) showed per_view readings near the Fig. 2 level and per_item readings 26 to 59 times above it.",
+    "2026-12-10: while the full run was in progress, Fig. 1 was re-inspected. RETWEET? sits inside the 'for curated tweets' loop around VIEW TWEET, so P_reshare is evaluated per viewed tweet. The per_view grid alternative had been added on a misreading of Fig. 1 and contradicts it. The reshare_unit entry was corrected. The selection rule and grid were not changed after results were seen, so a per_view selection must be read as consistent with Fig. 2 but not with Fig. 1.",
+    "2026-12-10, after both full runs: the predecessor paper [17] was obtained (see predecessor_source). Items it bears on gained a predecessor_sources field. It changes no number in any run, because its percentage convention gives the same Phi scale and seed counts when N_followers = 100. No reading, grid entry, variant or selection rule was changed.",
+    "2026-12-10, after [17] was read and before any run with the rule: the exploratory deny_on_exposure block was declared in the config (stage 3). Rule: a susceptible agent that views a story tweet and does not retweet it becomes a denier, and deniers never retweet the story (exposure_rule = deny_unshared_story). Candidates: the four per_item readings of the grid (network x feed_unit), because the question is whether the Fig. 1 rule can be made consistent with Fig. 2. Test: the stage-1 Fig. 2 rule and ratio band, within the block only. The lowest-RMSE consistent reading (or, if none is consistent, the lowest-RMSE reading, flagged) gets the robustness variants and a 50-run check. The stage-1 selection is not revisited. Tables 4, 5 and 7 are reported, not used to choose. Expected before running: about 44, 82 and 27 agents at most can ever believe (Tupac, Bieber, Helric), far below the per-item grid readings. Whether the Fig. 2 band is reached was not predicted.",
+    "2026-12-10, after the deny_on_exposure run: no reading in the block met the Fig. 2 band. Chronological Phi at the marker steps was 3.2 to 4.7 times the paper's, against 23 to 62 times for the per_item grid readings, with 26 to 38 believers and 620 to 852 deniers at the end of the Tupac runs. The block's pick (lowest RMSE, flagged) did not reproduce the Table 4, 5 or 7 Phi effects. Nothing was changed after the results were seen, and the stage-1 selection stands. See BEST_READING_RESULTS.md."
+  ],
+  "status_vocabulary": {
+    "paper_text": "Stated in the manuscript text, a table, or Figure 1.",
+    "figure_derived": "Recovered quantitatively from a published results figure by digitisation; method and residuals are recorded.",
+    "text_reading": "The most direct reading of ambiguous manuscript text or Figure 1; alternatives are listed and run as sensitivity variants.",
+    "assumed": "Not recoverable from the manuscript; a documented default with sensitivity alternatives.",
+    "design": "A replication design choice that the paper does not address and that should not change expected results."
+  },
+  "digitisation_method": {
+    "summary": "Embedded raster figures were extracted at native resolution (643x483 or 644x483 px) with poppler pdfimages. A stdlib-only script located the axes frame and tick marks, fitted a linear pixel-to-data map from the tick labels, and took centroids of marker components (red 3x3 simulated markers in Fig. 2; black 5x5 observed markers in Figs. 2, 5(a), 8(a)). Grey-band heights at the first simulated step were read from the column at t=0.",
+    "pixel_resolution": {
+      "figure_2_phi_per_pixel": 0.00202,
+      "figure_5a_phi_per_pixel": 0.00658,
+      "figure_8a_phi_per_pixel": 0.00172
+    },
+    "observed_counts_source": "Hourly counts were recomputed locally from the ignored ACL2017 Twitter15 tree files; only fitted denominators and published-figure values are stored here."
+  },
+  "items": [
+    {
+      "id": "phi_simulated_denominator",
+      "status": "figure_derived",
+      "statement": "Simulated Phi = story tweets in a timestep / (N_agents / N_followers) = story tweets / 10. The best-supported reading of this scale is Phi as a percentage of agents (100 x N_tweets / N_agents, Eq. 4 times 100), which gives the same value whenever N_followers = 100.",
+      "value": "n_agents / n_followers",
+      "sources": [
+        "Fig. 2 (p.11): all 31 visible simulated markers lie on multiples of 0.1 (0.0, 0.1, 0.2, 0.3, 0.4, 0.7) within 0.001, so one simulated tweet adds 0.1.",
+        "Section 4.1 (p.9): 'a population of 100 agents would not be able to produce Phi < 1'. This holds when one tweet adds 1 at N_agents = 100: a denominator of N_agents / 100 (percent of agents), or N_agents / N_followers with N_followers = 100. Eq. 4 as printed (denominator N_agents) fails it.",
+        "Figs. 3(d) and 5(d) reach Phi of about 1.25 and 2.7. With a denominator of 1000 that is 1,250 to 2,700 tweets an hour, far above what about 63 to 107 online agents can post in expectation under Table 3."
+      ],
+      "predecessor_sources": [
+        "[17] reports its spread metric in percent of the population: its Table 2 row 'Init. Inf %', and RMSE 8.70 with NRMSE 0.17 in its Fig. 1, which implies a range of about 51 percentage points."
+      ],
+      "note": "The code divides by n_agents / n_followers. Every run here uses N_followers = 100, where that equals the percentage reading's n_agents / 100, so no result depends on the choice. The two diverge only if N_followers changes.",
+      "ledger_items": ["equation_4_phi"],
+      "alternative": "n_agents (1000), the paper_literal reading; run as strict_scale_reading."
+    },
+    {
+      "id": "initial_sharers_and_seed_step",
+      "status": "figure_derived",
+      "statement": "Table 2 'Initially Inf' is the Phi value of the seed step. round(initially_infected x N_agents / N_followers) agents start in the believe state and each posts one story tweet in the first recorded timestep. Nothing else happens in that step.",
+      "value": {"false_tupac_hiding": 7, "nonrumor_justin_bieber_loving_himself": 5, "false_helric_fredou": 6},
+      "sources": [
+        "Section 4.1 (p.9): Table 2's story parameter is 'the proportion of users initially sharing the tweet of interest'.",
+        "Fig. 2 (p.11): the single simulated run has Phi = 0.700 at its first step.",
+        "Seed-step grey-band height, equal to the Table 2 value: Fig. 3(b), 3(c), 3(d) = 0.700; Fig. 5(b), 5(c) = 0.500; Fig. 8(b), 8(c), 8(d) = 0.600.",
+        "Tables 4 and 7: zero change in Phi_max for random (Table 4) and for every feed in Table 7 fits a seed burst that sets Phi_max."
+      ],
+      "predecessor_sources": [
+        "[17] Table 2 gives the initially infected share as a percentage of the population ('Init. Inf %': 4, 4 and 0.5). Read as percentages, the 2022 values 0.7, 0.5 and 0.6 give 7, 5 and 6 of 1,000 agents. These are the counts above, not the 700 of the alternative."
+      ],
+      "ledger_items": ["unresolved_initial_story_post_rule", "unresolved_state_initialization_and_thresholds"],
+      "alternative": "round(initially_infected x N_agents) believers (700 for Tupac), posted before the series starts; run as strict_scale_reading."
+    },
+    {
+      "id": "helric_initially_infected",
+      "status": "figure_derived",
+      "statement": "The appendix case starts with initially_infected = 0.6.",
+      "value": 0.6,
+      "sources": ["Fig. 8(b), 8(c), 8(d) (p.23): seed-step grey-band height 0.600 in all three panels."],
+      "ledger_items": ["unresolved_helric_fixed_parameters"]
+    },
+    {
+      "id": "helric_timesteps",
+      "status": "assumed",
+      "statement": "The appendix case runs for 80 hourly timesteps, the same as the main false case.",
+      "value": 80,
+      "sources": ["Fig. 8 (p.23) uses the same x-axis extent as Fig. 3 (Tupac, 80 timesteps in Table 2); its simulated curves end near t=75, as Fig. 3's do."],
+      "ledger_items": ["unresolved_helric_fixed_parameters"]
+    },
+    {
+      "id": "observed_phi_preprocessing",
+      "status": "figure_derived",
+      "statement": "Observed Phi uses raw hourly record counts: every tree-file line, including the ROOT record and duplicate records, binned by floor(delay_minutes / 60). Counts are divided by a case denominator D. Hour h is plotted at x = h + 1, after a (0, 0) origin.",
+      "sources": [
+        "Fig. 2 (p.11): 28 unoccluded observed markers equal raw_count / 99 within 0.001. Deduplicated or source-once counts do not match: hour 0 has 10 raw records and 9 distinct children, and the marker reads 0.101.",
+        "Fig. 8(a) (p.23): 38 markers equal raw_count / 92.12 within 0.0009."
+      ],
+      "ledger_items": ["data_source_count_once", "data_hourly_binning", "data_real_population_proxy"]
+    },
+    {
+      "id": "observed_denominators",
+      "status": "figure_derived",
+      "statement": "Case denominators D for observed Phi, fitted by least squares to digitised markers.",
+      "value": {"false_tupac_hiding": 99.0, "nonrumor_justin_bieber_loving_himself": 373.9, "false_helric_fredou": 92.1},
+      "fit": {
+        "false_tupac_hiding": {"figure": "2", "markers": 28, "least_squares_d": 99.01, "max_abs_residual": 0.001},
+        "nonrumor_justin_bieber_loving_himself": {"figure": "5(a)", "markers": 22, "least_squares_d": 373.86, "max_abs_residual": 0.0034},
+        "false_helric_fredou": {"figure": "8(a)", "markers": 38, "least_squares_d": 92.12, "max_abs_residual": 0.0009}
+      },
+      "note": "Section 4.1 (p.9) sets the real-data population proxy to (N_agents / mean simulated degree) x mean real followers, which is 10 x mean real followers. If observed Phi is a proportion (Eq. 4 as printed), D equals the proxy, and these values imply mean real followers of 9.9, 37.4 and 9.2. If Phi is a percentage, as in [17], D = mean real followers / 10, which implies 990, 3,739 and 921. Only the percentage reading applies one formula to both the simulated and observed series, and the proportion reading implies fewer than 40 followers per account. Both sets are implied values only, not follower evidence. D is also not a fixed share of the cascade size: tree records / D is 3.4, 8.0 and 3.2.",
+      "predecessor_sources": [
+        "[17] percentage convention; see phi_simulated_denominator."
+      ],
+      "ledger_items": ["unresolved_observed_follower_metadata", "data_real_population_proxy"]
+    },
+    {
+      "id": "fit_evaluation_convention",
+      "status": "figure_derived",
+      "statement": "The chronological fit compares simulated step k with observed hour k, only at hours that have observed records. NRMSE divides by the simulated series range (Eq. 7).",
+      "sources": [
+        "Figs. 2, 3, 5 and 8 plot simulated markers or bands only at observed timesteps.",
+        "Recomputing from the paper's own Fig. 2 markers (32 observed timesteps) gives RMSE 0.184 to 0.192 against the reported 0.18, and NRMSE 0.26 to 0.27 with the simulated range 0.7 against the reported 0.25. The spread comes from one simulated marker hidden under the fitted line at t=4."
+      ],
+      "predecessor_sources": [
+        "[17] Eq. 3 divides RMSE by the range of the real data, not the simulated series. Tupac's observed range over the compared hours is 0.73 to 0.74 (73/99 at hour 1). With it, the same Fig. 2 recomputation gives NRMSE 0.25 to 0.26, against 0.26 to 0.27 with the simulated range 0.7. The reported 0.25 sits closer to the observed-range value, but one reported case cannot settle the convention, so the 2022 text (the range in a simulation) is kept. Selection uses RMSE only, so no result depends on it."
+      ],
+      "paper_figure_2_simulated_markers": {"1": 0.7, "2": 0.3, "3": 0.1, "5": 0.0, "6": 0.0, "7": 0.1, "8": 0.1, "9": 0.1, "12": 0.0, "13": 0.4, "14": 0.1, "15": 0.0, "16": 0.1, "17": 0.0, "18": 0.0, "20": 0.2, "21": 0.1, "22": 0.0, "23": 0.3, "24": 0.0, "25": 0.2, "26": 0.0, "32": 0.0, "49": 0.1, "50": 0.1, "60": 0.0, "70": 0.1, "71": 0.0, "72": 0.1, "73": 0.1, "74": 0.0},
+      "ledger_items": ["equation_7_nrmse", "validation_false_rmse_targets"]
+    },
+    {
+      "id": "table_7_purity_baseline_truncated",
+      "status": "figure_derived",
+      "statement": "Table 7's belief-purity changes are measured against a chronological purity series that covers only about 12 timesteps, so they are reported but not used as replication targets.",
+      "sources": ["Fig. 9(a) (p.24): the chronological panel's x-axis runs 0 to 12.5; panels (b) to (d) run 0 to 80."],
+      "ledger_items": ["table_7_appendix_targets"]
+    },
+    {
+      "id": "agent_flow_figure_1",
+      "status": "text_reading",
+      "statement": "Each online agent posts one tweet whose content follows its state: believe gives a story tweet, other states an ordinary tweet. Believers then reject with P_reject and become cured. Deny and cured agents stop after tweeting. Susceptible agents view N_posts curated items and decide P_reshare per item. A successful reshare posts a retweet, updates belief with Eqs. 1 to 3 (evidence = the viewed neighbour's current belief), and updates state: retweeting a story tweet makes the agent a believer.",
+      "sources": [
+        "Fig. 1 (p.7): TWEET follows ONLINE in all four branches. UPDATE STATE AND BELIEFS follows only a successful RETWEET.",
+        "Section 3.1 (p.6): 'If they post a tweet, this tweet will be based on their current state.'",
+        "Section 3.4 (p.8): 'The tweets being analysed are not aligned to a belief', so belief thresholds do not decide the story state.",
+        "Section 3.2 (p.8): 'This evidence X is the belief of a neighbouring agent.'"
+      ],
+      "predecessor_sources": [
+        "[17]: each timestep every believer tries to convert each susceptible neighbour, an exposed neighbour may become a denier instead (P_deny), and deniers vaccinate susceptible neighbours and cure believers. The 2022 paper keeps the deny state but has no probability for entering it; see predecessor_source.open_question."
+      ],
+      "note": "No agent starts in deny and no deny tweets exist, so the deny state is unreachable in these case studies. Section 3.1 also says online agents 'sample probabilities to determine whether they post a tweet', but names no posting probability, and Fig. 1 shows TWEET after ONLINE in every branch; the model follows Fig. 1.",
+      "ledger_items": ["figure_1_susceptible_order", "figure_1_believer_order", "unresolved_state_initialization_and_thresholds", "story_belief_independence"],
+      "alternative": "Belief-threshold state updates (a paper_literal option) conflict with Section 3.4 and are not run."
+    },
+    {
+      "id": "exposure_rule",
+      "status": "text_reading",
+      "statement": "Primary (retweet_only): state changes only after a successful retweet, as Fig. 1 draws it. A susceptible agent that views the story without retweeting it stays susceptible and is tested again at later views, so deny is unreachable.",
+      "sources": [
+        "Fig. 1 (p.7): UPDATE STATE AND BELIEFS follows only a successful RETWEET.",
+        "Section 3.1 (p.6) defines deny as agents who have seen and not believed the story. No transition into deny is drawn, and Table 3 gives no probability for one (only P_online, P_reshare and P_reject)."
+      ],
+      "predecessor_sources": [
+        "[17]: an exposed neighbour may become a denier with a separate probability P_deny, set to 0, 0.002 and 0.015 in its Table 2. [17] supports the pathway, not its strength."
+      ],
+      "ledger_items": ["figure_1_susceptible_order", "unresolved_state_initialization_and_thresholds"],
+      "alternative": "deny_unshared_story: a susceptible agent that views a story tweet and does not retweet it becomes a denier, and deniers never retweet the story. This is the strongest reading of the Section 3.1 definition. It is explored in the config's deny_on_exposure block (stage 3), declared before any run with it."
+    },
+    {
+      "id": "reshare_unit",
+      "status": "paper_text",
+      "statement": "Primary (per_item): P_reshare is applied to every viewed tweet, as Fig. 1 shows. Mechanism-grid alternative (per_view): one reshare decision per feed view, in which one viewed tweet is drawn uniformly and retweeted with probability P_reshare. per_view contradicts Fig. 1 and is kept only as a diagnostic.",
+      "sources": [
+        "Fig. 1 (p.7): VIEW TWEET carries a 'for curated tweets' loop, and RETWEET? (P<Preshare) and UPDATE STATE AND BELIEFS return to VIEW TWEET, so the decision is made per viewed tweet (per_item). The strict ledger records the same reading as paper_reported (per_viewed_post_reshare).",
+        "Section 3.1 (p.6): 'The content of the tweets viewed in the agents' newsfeed can be retweeted' (fits per_item).",
+        "Section 3.1 (p.6): online agents decide 'whether they read N_posts tweets from their newsfeed and potentially retweet'. This is the only wording that could suggest per_view, and it does not require it."
+      ],
+      "predecessor_sources": [
+        "[17], the model the 2022 paper extends, gives every believer-susceptible neighbour pair a conversion trial every timestep. A susceptible agent with several believing neighbours therefore has several trials per step, which matches per_item. [17] has no newsfeed, and nothing in it supports per_view."
+      ],
+      "ledger_items": ["per_viewed_post_reshare", "figure_1_susceptible_order"],
+      "correction": "An earlier version of this entry (2026-12-10, before the full run finished) said Fig. 1 has a single RETWEET? decision after viewing N posts and cited that as support for per_view. That was wrong; see design_history.",
+      "assumed_detail": "Under per_view the paper does not say which viewed tweet is retweeted; a uniform draw is assumed."
+    },
+    {
+      "id": "feed_unit",
+      "status": "text_reading",
+      "statement": "The newsfeed ranks neighbours, and each neighbour contributes its most recent post. Neighbours that have never posted are not candidates.",
+      "sources": [
+        "Section 3.1 (p.6): agent attributes include 'time of most recent post' and 'retweet number'.",
+        "Section 3.3 (p.8): chronological uses 'the agent attribute: time of most recent post'; beliefs uses 'the agent attribute: current beliefs'.",
+        "Section 4.2 (p.10): purity sums differences 'between the agent and each neighbour on their newsfeed, over the total number of neighbours on their newsfeed'."
+      ],
+      "ledger_items": ["chronological_ranking", "belief_ranking", "random_ranking", "unresolved_scheduler_visibility_seeds"],
+      "alternative": "A pool of every post ever made by followees (the paper_literal reading); part of the mechanism grid as feed_unit = post."
+    },
+    {
+      "id": "retweet_count_scope",
+      "status": "text_reading",
+      "statement": "Popularity uses the retweet count of the neighbour's most recent post, which resets when the neighbour posts again.",
+      "sources": ["Section 3.3 (p.8): 'the number of retweets of that tweet'."],
+      "ledger_items": ["popularity_ranking_inputs"],
+      "alternative": "A cumulative per-agent 'retweet number' (Section 3.1); run as cumulative_retweets."
+    },
+    {
+      "id": "popularity_score",
+      "status": "assumed",
+      "statement": "Popularity score = retweets of the shown post + the neighbour's follower count (unweighted sum). Ties are broken at random.",
+      "sources": ["Section 3.3 (p.8) names both inputs but gives no formula."],
+      "ledger_items": ["unresolved_popularity_combination"],
+      "alternative": "Lexicographic: retweets first, then followers; run as lexicographic_popularity."
+    },
+    {
+      "id": "network",
+      "status": "assumed",
+      "statement": "Primary: an undirected Barabasi-Albert graph built with NetworkX's barabasi_albert_graph algorithm (a star of m+1 nodes, then degree-proportional attachment) with m = N_followers / 2 = 50. Neighbours act as both followers and followees, and the mean degree is about 95. Mechanism-grid alternative (directed_follow): the same algorithm with m = N_followers = 100, where each newer node follows the m older nodes it attached to. Followees are then 100 for almost every agent, the mean follower count is about 90, and followers concentrate on early nodes.",
+      "sources": [
+        "Section 3.1 (p.6): 'connections between agents represent a follower/followee relationship'; the model is initialised with an 'average number of followers/followees'.",
+        "Section 3.1 (p.6) and Table 2 (p.10) give the Barabasi-Albert structure (citing Yook, Jeong and Barabasi 2002) and a mean of 100 followers."
+      ],
+      "predecessor_sources": [
+        "[17] uses 10,000 agents and does not describe the network generator, degree or direction."
+      ],
+      "ledger_items": ["unresolved_ba_construction", "fixed_network_assumption"]
+    },
+    {
+      "id": "initial_beliefs",
+      "status": "text_reading",
+      "statement": "Initial beliefs are drawn from Uniform(0, 1).",
+      "sources": ["Section 3.1 (p.6): initial beliefs 'are sampled between 0 and 1'."],
+      "ledger_items": ["unresolved_state_initialization_and_thresholds"]
+    },
+    {
+      "id": "behaviour_probabilities",
+      "status": "assumed",
+      "statement": "Each agent draws P_online, P_reshare and P_reject once, at initialisation, from Normal(mean, sd) clipped to [0, 1], with sd = mean / 2. Means come from Tables 3 and 6.",
+      "sources": [
+        "Section 3.1 (p.6): 'the standard deviation of these probability distributions that each agent samples from'.",
+        "Section 3.3 (p.8): sd = mean / 2 is the only standard-deviation rule the paper states (for N_posts), used here by analogy."
+      ],
+      "predecessor_sources": [
+        "[17] uses one tuned value per probability, with no per-agent distribution."
+      ],
+      "ledger_items": ["unresolved_probability_distribution_family", "unresolved_probability_standard_deviations", "unresolved_probability_sampling_cadence"],
+      "alternative": "sd = 0 (homogeneous) and sd = mean; run as homogeneous_probabilities and wide_probabilities."
+    },
+    {
+      "id": "posts_seen",
+      "status": "paper_text",
+      "statement": "N_posts ~ Normal(40, 20), rounded and floored at 0, drawn again at every feed view. The normal family is assumed.",
+      "sources": ["Section 3.1 (p.6): 'N_posts is sampled each time'. Section 3.3 (p.8): mean 40, sd 20."],
+      "ledger_items": ["parameter_nposts_standard_deviation"]
+    },
+    {
+      "id": "bayesian_update",
+      "status": "assumed",
+      "statement": "Eqs. 1 to 3 with the conventional negative exponent. mu_T = 0.5 and sigma_T = 1/sqrt(12) (the moments of the initial Uniform(0, 1) belief population). mu_A is the agent's current belief and sigma_A = sigma_T. The posterior is clipped to [0, 1].",
+      "sources": ["Section 3.2 (pp.7-8) prints Eqs. 1 to 3 without parameter values and with positive exponents."],
+      "predecessor_sources": ["[17] models no beliefs, so it cannot fix these parameters or the sign."],
+      "ledger_items": ["unresolved_bayesian_parameters_and_sign"],
+      "alternative": "sigma_A = 0.1 and the literal positive exponent; run as narrow_agent_belief and literal_positive_exponent."
+    },
+    {
+      "id": "verified_users",
+      "status": "assumed",
+      "statement": "Verified users are disabled (proportion 0) in the primary reading, because the paper reports neither their share nor the size of their effect.",
+      "sources": ["Sections 3.1 and 4.5 (pp.6, 12) describe greater influence for verified users, estimated from FakeNewsNet, without values."],
+      "predecessor_sources": ["[17]'s influential agents raise their conversion or vaccination probability by an additive P_infl (0.05, 0.005 and 0.06 in its Table 2) and do not state their share. The x2 multiplier in the alternative is not taken from [17]."],
+      "ledger_items": ["unresolved_verified_user_effects"],
+      "alternative": "1% verified with a x2 reshare probability for their posts; run as verified_users_on."
+    },
+    {
+      "id": "scheduler",
+      "status": "assumed",
+      "statement": "Agents act in a fresh random order each timestep, one at a time (Mesa RandomActivation convention). Posts made earlier in a step are visible to agents activated later.",
+      "sources": ["Fig. 1 (p.7) says 'repeat for each agent a' without an order."],
+      "ledger_items": ["unresolved_scheduler_visibility_seeds"]
+    },
+    {
+      "id": "belief_purity_aggregation",
+      "status": "text_reading",
+      "statement": "Eqs. 5 and 6 per viewing agent: Delta is taken at viewing time against the viewed neighbour's current belief, and the denominator is the number of items viewed. Each timestep's value is the mean over agents that viewed a feed; steps without viewers record 0, the plotted origin.",
+      "sources": ["Section 4.2 (p.10); p.17: 'the mean and standard deviation of average user belief purity for each time step across 5 simulations'."],
+      "ledger_items": ["equation_5_belief_purity", "equation_6_belief_difference"]
+    },
+    {
+      "id": "metrics",
+      "status": "paper_text",
+      "statement": "Phi_avg and Phi_max per run, then relative change = (mean over runs for a feed - mean for chronological) / mean for chronological. N_sims = 5.",
+      "sources": ["Section 4.1 and Tables 4, 5 and 7."],
+      "ledger_items": ["metric_phi_avg_phi_max", "metric_relative_change"]
+    },
+    {
+      "id": "paired_worlds",
+      "status": "design",
+      "statement": "Within a run, the network, beliefs, sampled probabilities and seed agents are shared by all four feeds; each feed gets its own dynamics random stream.",
+      "sources": ["Not stated in the paper. This reduces Monte Carlo noise in relative changes without changing their expectation."],
+      "ledger_items": ["workflow_paired_worlds_and_rng"]
+    }
+  ]
+}

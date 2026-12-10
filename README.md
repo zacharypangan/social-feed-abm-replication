@@ -6,9 +6,12 @@ algorithmic newsfeed curation on social media.
 This project aims to reproduce the core findings of Gausen, Luk, and Guo's
 study on how feed-ranking objectives affect information spread, misinformation
 diffusion, and belief purity in a Twitter-like social network. The first target
-is a synthetic, reproducible Python ABM. The current calibration path is an
-executable baseline against local ACL2017 cascade targets; broader search,
-figures, and paper-quality validation remain future work.
+is a synthetic, reproducible Python ABM.
+
+Phases 1–6 are retained as an **exploratory scaffold, not a successful
+replication**. They are useful for replaying the repository's development, but
+their state machine and most reported intervention effects do not match the
+paper. The isolated `paper2022` workflow is the only strict replication path.
 
 ## Original Study
 
@@ -21,6 +24,10 @@ Gausen, A., Luk, W., and Guo, C. (2022). "Using Agent-Based Modelling to
 Evaluate the Impact of Algorithmic Curation on Social Media." Journal of Data
 and Information Quality, 15(1), Article 2.
 https://doi.org/10.1145/3546915
+
+The author-manuscript citation, retrieval checksum, artifact-search note, and
+non-redistribution boundary are recorded in
+`experiments/paper2022/ACQUISITION_NOTES.md`; the PDF itself is not committed.
 
 ## Research Questions
 
@@ -70,22 +77,50 @@ replication path is working.
 
 ## Current Status
 
-This repository has Phase 1 through Phase 6 replication scaffolds. Phase 1
-includes local-only ACL2017 case preprocessing and a dependency-light synthetic
-ABM runner. Phase 2 reconstructs observed cascade event tables and `Phi` time
-series from the ACL2017 propagation trees for the paper-relevant Twitter15
-cases. Phase 3 upgrades the simulated mechanism with explicit per-timestep
-event traces, state counts, scalar belief updates, source-post lineage, and
-popularity feedback. Phase 4 calibrates chronological-feed simulations against
-Phase 2 observed `Phi` targets with a small deterministic probability grid and
-reports RMSE/NRMSE. Phase 5 runs the calibrated four-feed counterfactual
-comparison for the paper case studies and audits FakeNewsNet as parameter
-context. Phase 6 adds a replication-fidelity repair pass with a deterministic
-Barabasi-Albert synthetic agent network, sampled viewed-post counts,
-Bayesian-style belief updates, background posts, paper-probability runs,
-target-verdict tracking, and dashboard network/cascade visualizations. Exact
-paper table target transcription and a full-dataset robustness study remain
-future work.
+The strict workflow lives under `src/social_feed_abm/paper2022/`. It provides a
+machine-readable fidelity ledger, typed configuration and result records, a
+paper-ordered state/event loop, deterministic partitioned random streams,
+same-world comparisons across the four feed objectives, strict observed-data
+scaling/accounting helpers, five-run aggregation, evidence-aware verdicts, and
+create-only run manifests.
+
+The checked-in `paper_literal` profile is intentionally **blocked**. The article
+does not report several model-defining values, including the probability
+distribution family and published-replay standard deviations, Bayesian belief
+parameters and state thresholds, verified-user effects, the popularity score
+combination, exact network construction, scheduler visibility, and seeds.
+Independent recalibration may estimate the three probability standard
+deviations as logged candidate parameters, but that does not resolve their
+paper provenance or make published replay eligible. Local cascade files also
+lack the sourced follower metadata needed for the paper's observed-population
+scaling. Strict execution never replaces those gaps with silent assumptions.
+
+Four explicitly labelled tracks are available:
+
+- `paper_literal`: fail-closed published-parameter replay. It exits with status
+  code `2` while required evidence is unresolved.
+- `paper_proxy`: compatibility estimation using privacy-safe cascade summaries,
+  or a separately labelled paper-target-conditioned reconstruction. It never
+  resolves the strict fidelity ledger or emits a strict replication status.
+- `legacy_phase6`: replay of the old assumptions for traceability only. It
+  cannot produce a strict replication or empirical-validation claim.
+- `paper_best_reading`: a documented best reading of the paper that runs
+  end to end. Each reading is sourced in
+  `experiments/paper2022/best_reading_evidence.json` as paper text, figure
+  digitisation, text reading or labelled assumption. A pre-declared rule
+  selects among mechanism readings using only the paper's published
+  chronological run (Fig. 2); Tables 4, 5 and 7 are held out for comparison.
+  A separately declared exploratory block (currently a deny-on-exposure
+  rule) is tested the same way without changing that selection.
+  Results are best-reading comparisons, never literal or author-confirmed
+  replication, and the strict ledger is unchanged. See
+  `experiments/paper2022/BEST_READING_RESULTS.md`. The dashboard's
+  Replication Status tab shows the latest full run, copied in with
+  `scripts/export_paper2022_best_reading_dashboard.py`.
+
+Inputs transcribed from the paper are recorded as `configured_from_paper`, not
+as outcome matches. Eligible outcomes use only `blocked`, `mechanism_pass`,
+`direction_pass`, `magnitude_compatible`, and `empirical_validation_pass`.
 
 Current validation command:
 
@@ -99,21 +134,81 @@ python3 scripts/run_phase3_model_fidelity.py --config configs/phase3_model_fidel
 python3 scripts/run_phase4_calibration.py --config configs/phase4_calibration_validation.json
 python3 scripts/run_phase5_counterfactuals.py --config configs/phase5_case_study_counterfactuals.json
 python3 scripts/run_phase6_replication_fidelity.py --config configs/phase6_replication_fidelity_repair.json
+python3 scripts/prepare_paper2022_observed.py --config configs/paper2022_strict.json --case false_tupac_hiding --output-dir outputs/paper2022/observed/NEW_RUN_ID
+python3 scripts/run_paper2022_replication.py --config configs/paper2022_strict.json
+python3 scripts/run_paper2022_recalibration.py --config /path/to/paper2022_recalibration.json
+python3 scripts/prepare_paper2022_proxy_data.py --config configs/paper2022_proxy.json
+python3 scripts/estimate_paper2022_proxy_parameters.py --config configs/paper2022_proxy.json --dataset /path/to/proxy_dataset.json
+python3 scripts/evaluate_paper2022_proxy_holdout.py --config configs/paper2022_proxy.json --estimate /path/to/proxy_estimate.json --dataset /path/to/proxy_dataset.json
+python3 scripts/run_paper2022_proxy_sensitivity.py --config configs/paper2022_proxy.json --estimate /path/to/proxy_estimate.json
+python3 scripts/run_paper2022_best_reading.py --config configs/paper2022_best_reading.json
 ```
 
-## Planned Workflow
+The checked-in strict observed-data and replay commands currently return `2`
+after writing blocker-aware, create-only records. The recalibration command
+also returns `2` until its paper-literal config resolves the model ledger and
+references ready observed artifacts for both main cases. Return code `0` is
+reserved for an evidence-eligible completed run and `1` indicates an execution
+error. The best-reading runner returns `0` after writing its labelled record
+and `1` on an execution error; it has no blocked state because every reading
+it uses is declared and sourced.
 
-1. Curate project docs, data policy, and reproducibility conventions.
-2. Implement a synthetic ABM smoke workflow.
-3. Reconstruct observed cascade event tables and `Phi` time series.
-4. Upgrade the ABM toward paper-faithful agent, feed, belief, and popularity
-   mechanics.
-5. Fit and validate the chronological baseline with RMSE/NRMSE.
-6. Reproduce calibrated four-feed curation comparisons.
-7. Repair fidelity gaps in the synthetic agent network, belief update,
-   background feed content, verified-user influence, and target verdicts.
-8. Generate paper-style plots and tables.
-9. Run full-dataset robustness checks and extensions.
+### Proxy-compatible estimation
+
+The local ACL2017 data can inform scale-free timing and diffusion morphology,
+but it cannot reveal historical follower counts, the follower graph,
+verification, beliefs, exposures, rejection events, or the authors' random
+seeds. The isolated proxy workflow therefore estimates compatibility
+distributions and reports non-identifiability instead of filling those gaps
+with a best-vector claim.
+
+`repository_only` fits cascade-shape evidence and treats distinct in-horizon
+participants as an exposure-denominator scenario—not a follower estimate.
+The locked local snapshot contains 298 such participants for Tupac and 2,261
+for Bieber after horizon filtering; these aggregate counts are computed before
+raw identifiers are discarded. Both cases share one compatibility parameter
+vector, while their final 25% time windows remain untouched for a 50-seed
+forecast check. All 818 Twitter16 cascades contribute to a separate
+covariate-shift diagnostic, not to fitting or strict validation.
+`paper_target_conditioned` may additionally use digitized figure points and
+Tables 4/5 through paired four-feed simulations, but its outputs are labelled
+`target_conditioned_reconstruction`; evidence used to infer a scale is blocked
+from later evaluation. Separate Table 4→5 and Table 5→4 transfer checks exclude
+the destination table during each fit. Table 7 remains conditional Helric
+evidence. The
+inverse figure scenario reports `D = 10F`
+separately from the effective-participant scenario, with uncertainty, and
+never averages the two.
+
+The proxy dataset uses local sequential identifiers only. It deduplicates
+exact child `(user, tweet, delay)` records in memory, reports parent
+ambiguities, excludes negative-delay events from primary summaries, and
+creates a separate time-shift sensitivity. FakeNewsNet contributes only
+class-conditioned article sharing-volume priors. Proxy records live under
+`outputs/paper2022_proxy/` in atomically finalized, create-only directories
+and cannot update strict tables, figures, or dashboard gates.
+
+## Strict Workflow
+
+1. Resolve every model-defining item in the fidelity ledger from author code,
+   artifacts, or documented author clarification.
+2. Run `published_parameter_replay` with exactly five cloned-world runs per
+   case/feed and generate Tables 4, 5, and 7 plus figure-specific JSON
+   data/spec artifacts mapped to Figures 2–9 from one result record. These are
+   auditable plotting inputs, not rendered publication figures.
+3. Restore follower metadata and reconstruct observed hourly `Phi` using the
+   paper's case-specific population proxy.
+4. Run `run_independent_recalibration` with an exact objective mapping for the
+   Tupac and Bieber cases. It derives disjoint case seeds and returns two
+   independently logged six-parameter fits; no parameter vector or surrogate
+   state is shared. The executable wrapper uses common random numbers across
+   candidates within each case, records every chronological objective run, and
+   locks all non-calibrated Table 2 and case-identity values. Keep Helric as an
+   appendix confirmation. See
+   `docs/REPRODUCIBILITY.md` for the complete fail-closed config
+   transformation.
+5. Run the separate 50-run robustness analysis without changing the five-run
+   paper result.
 
 ## Data
 
@@ -169,6 +264,16 @@ Important runs should record:
 - Assumptions and deviations from the original study.
 
 Do not add dependencies or upload raw restricted data without explicit approval.
+
+The simulator uses the Python standard library. An optional, exactly pinned
+research stack is declared in `pyproject.toml` for calibration and plotting:
+
+```bash
+python3 -m pip install '.[research]'
+```
+
+Installing it is optional and is not required to inspect the strict blockers or
+run the unit tests.
 
 ## License And Citation
 

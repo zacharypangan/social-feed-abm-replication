@@ -1,0 +1,445 @@
+{
+  "schema_version": "1.0",
+  "track": "paper_proxy",
+  "profile": "paper_proxy",
+  "evidence_mode": "repository_only",
+  "claim_class": "proxy_exploration",
+  "root_seed": 2022,
+  "source_data": {
+    "acl2017_root": "data/rumor_detection_acl2017",
+    "twitter15_directory": "data/rumor_detection_acl2017/twitter15",
+    "twitter16_directory": "data/rumor_detection_acl2017/twitter16",
+    "fakenewsnet_files": [
+      {
+        "path": "data/FakeNewsNet dataset/politifact_fake.csv",
+        "source": "politifact",
+        "label": "fake"
+      },
+      {
+        "path": "data/FakeNewsNet dataset/politifact_real.csv",
+        "source": "politifact",
+        "label": "real"
+      },
+      {
+        "path": "data/FakeNewsNet dataset/gossipcop_fake.csv",
+        "source": "gossipcop",
+        "label": "fake"
+      },
+      {
+        "path": "data/FakeNewsNet dataset/gossipcop_real.csv",
+        "source": "gossipcop",
+        "label": "real"
+      }
+    ]
+  },
+  "paper_fixed_values": {
+    "simulation": {
+      "n_agents": 1000,
+      "average_node_degree": 100,
+      "average_posts_seen": 40,
+      "average_posts_seen_standard_deviation": 20,
+      "time_bin_minutes": 60
+    },
+    "cases": {
+      "false_tupac_hiding": {
+        "story_id": "505369323922522113",
+        "dataset": "twitter15",
+        "label": "false",
+        "role": "main_false",
+        "initially_infected": 0.7,
+        "timesteps": 80,
+        "probabilities": {
+          "p_online": 0.10714111,
+          "p_reshare": 0.03669678,
+          "p_reject": 0.01459229
+        },
+        "probability_table": "3"
+      },
+      "nonrumor_justin_bieber_loving_himself": {
+        "story_id": "692812029611089920",
+        "dataset": "twitter15",
+        "label": "non-rumor",
+        "role": "main_non_false",
+        "initially_infected": 0.5,
+        "timesteps": 40,
+        "probabilities": {
+          "p_online": 0.06335449,
+          "p_reshare": 0.0770166,
+          "p_reject": 0.06335449
+        },
+        "probability_table": "3"
+      },
+      "false_helric_fredou": {
+        "story_id": "553960736964476928",
+        "dataset": "twitter15",
+        "label": "false",
+        "role": "conditional_holdout",
+        "initially_infected": 0.7,
+        "timesteps": 80,
+        "proxy_scenario_id": "inherit_false_main_table2_values",
+        "probabilities": {
+          "p_online": 0.1000195,
+          "p_reshare": 0.02094727,
+          "p_reject": 0.00696533
+        },
+        "probability_table": "6"
+      }
+    }
+  },
+  "split": {
+    "namespace": "paper2022-proxy-split-v1",
+    "hash_algorithm": "sha256",
+    "main_case_fit_fraction": 0.75,
+    "population_prior_training": "twitter15_excluding_three_named_cases",
+    "distribution_shift": "all_twitter16_cases",
+    "conditional_holdout": "helric_raw_shape_and_table7",
+    "reserved_from_optimization": [
+      "paper_false_case_rmse_0.18",
+      "paper_false_case_nrmse_0.25"
+    ]
+  },
+  "preprocessing": {
+    "time_bin_minutes": 60,
+    "source_count_policy": "count_once",
+    "child_deduplication_identity": [
+      "user_id",
+      "tweet_id",
+      "delay_minutes"
+    ],
+    "canonical_parent_rule": "latest_valid_delay_then_original_row",
+    "negative_delay_primary_policy": "exclude",
+    "negative_delay_sensitivity": "shift_cascade_to_zero",
+    "identifier_policy": "local_sequential_only"
+  },
+  "snapshot_checks": {
+    "cascade_counts": {
+      "twitter15": 1490,
+      "twitter16": 818
+    },
+    "selected_distinct_child_counts": {
+      "false_tupac_hiding": 333,
+      "nonrumor_justin_bieber_loving_himself": 2990,
+      "false_helric_fredou": 276
+    },
+    "selected_horizon_exclusions_after_deduplication": {
+      "false_tupac_hiding": 35,
+      "nonrumor_justin_bieber_loving_himself": 729
+    },
+    "selected_in_horizon_distinct_participant_counts": {
+      "false_tupac_hiding": 298,
+      "nonrumor_justin_bieber_loving_himself": 2261,
+      "false_helric_fredou": 276
+    },
+    "negative_delay_exclusions": 850,
+    "fakenewsnet_article_count": 23196,
+    "fakenewsnet_tweet_id_occurrences": 2063442
+  },
+  "follower_scenarios": {
+    "modes": [
+      "effective_participant_population",
+      "paper_figure_inverse"
+    ],
+    "effective_participant_population": {
+      "label": "exposure_proxy_not_follower_estimate",
+      "sensitivity_multiplier_interval": [
+        0.75,
+        1.25
+      ]
+    },
+    "paper_figure_inverse": {
+      "digitized_points_path": null,
+      "denominator_formula": "D = 10 * F",
+      "bootstrap_repetitions": 2000,
+      "confidence": 0.95,
+      "allowed_evidence_mode": "paper_target_conditioned",
+      "evaluation_against_fitted_curve": "blocked"
+    }
+  },
+  "parameter_bounds": {
+    "p_online_standard_deviation": [
+      0.0,
+      0.12
+    ],
+    "p_reshare_standard_deviation": [
+      0.0,
+      0.1
+    ],
+    "p_reject_standard_deviation": [
+      0.0,
+      0.1
+    ],
+    "bayesian_shared_scale": [
+      0.05,
+      0.5
+    ],
+    "symmetric_state_threshold": [
+      0.05,
+      0.45
+    ],
+    "symmetric_beta_shape": [
+      0.25,
+      5.0
+    ],
+    "verified_influence_composite": [
+      0.0,
+      1.0
+    ],
+    "normalized_popularity_retweet_weight": [
+      0.0,
+      1.0
+    ]
+  },
+  "parameter_specs": {
+    "p_online_standard_deviation": {
+      "bounds": [
+        0.0,
+        0.12
+      ],
+      "block": "behavior_timing"
+    },
+    "p_reshare_standard_deviation": {
+      "bounds": [
+        0.0,
+        0.1
+      ],
+      "block": "behavior_timing"
+    },
+    "p_reject_standard_deviation": {
+      "bounds": [
+        0.0,
+        0.1
+      ],
+      "block": "behavior_timing"
+    },
+    "bayesian_shared_scale": {
+      "bounds": [
+        0.05,
+        0.5
+      ],
+      "block": "belief_update"
+    },
+    "symmetric_state_threshold": {
+      "bounds": [
+        0.05,
+        0.45
+      ],
+      "block": "belief_update"
+    },
+    "symmetric_beta_shape": {
+      "bounds": [
+        0.25,
+        5.0
+      ],
+      "block": "belief_update"
+    },
+    "verified_influence_composite": {
+      "bounds": [
+        0.0,
+        1.0
+      ],
+      "block": "verified_user_effect"
+    },
+    "normalized_popularity_retweet_weight": {
+      "bounds": [
+        0.0,
+        1.0
+      ],
+      "block": "popularity_combination"
+    }
+  },
+  "mechanisms": {
+    "probability_family": [
+      "fixed",
+      "clipped_normal",
+      "beta"
+    ],
+    "probability_sampling_cadence": [
+      "per_agent_initialization",
+      "per_agent_per_timestep",
+      "per_decision"
+    ],
+    "initial_story_post_rule": [
+      "source_once",
+      "all_initial_believers"
+    ],
+    "scheduler_order": [
+      "fixed",
+      "shuffled"
+    ],
+    "tweet_visibility": [
+      "immediate",
+      "next_timestep"
+    ],
+    "popularity_combination": [
+      "lexicographic",
+      "sum",
+      "product",
+      "normalized_weighted_sum"
+    ],
+    "barabasi_albert": [
+      "m50_bidirectional",
+      "m100_directed"
+    ],
+    "initial_belief_distribution": [
+      "uniform",
+      "symmetric_beta"
+    ]
+  },
+  "belief_proxy": {
+    "false_story_truth_center": 0.0,
+    "non_false_story_truth_center": 1.0,
+    "agent_mean_rule": "current_belief",
+    "gaussian_exponent": "conventional_negative",
+    "shared_positive_scale": true,
+    "state_thresholds": "symmetric",
+    "allowed_evidence_mode": "paper_target_conditioned"
+  },
+  "stage1": {
+    "design": "seeded_latin_hypercube",
+    "design_size": 256,
+    "runs_per_configuration": 3,
+    "retain_fraction": 0.1,
+    "screening": "finite_difference_morris",
+    "common_random_numbers": true
+  },
+  "smc_abc": {
+    "particles": 256,
+    "tolerance_populations": 4,
+    "runs_per_particle": 5,
+    "distance": "covariance_whitened",
+    "include_simulation_monte_carlo_variance": true
+  },
+  "identifiability": {
+    "interval_mass": 0.9,
+    "max_prior_width_fraction": 0.6,
+    "bound_margin_fraction": 0.025,
+    "require_synthetic_recovery": true
+  },
+  "predictive_checks": {
+    "independent_seed_sets": 50
+  },
+  "sensitivity": {
+    "posterior_draws": 100,
+    "paired_worlds_per_draw": 5,
+    "feed_algorithms": [
+      "chronological",
+      "popularity",
+      "belief",
+      "random"
+    ]
+  },
+  "target_conditioned_evidence": {
+    "digitized_figures": [],
+    "fit_tables": [
+      "4",
+      "5"
+    ],
+    "cross_case_transfer": [
+      "table4_to_table5",
+      "table5_to_table4"
+    ],
+    "held_out": [
+      "table7",
+      "figure8",
+      "figure9"
+    ],
+    "paper_effect_targets": {
+      "table_4": {
+        "chronological": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "popularity": [
+          6.04,
+          1.11,
+          -0.1
+        ],
+        "belief": [
+          1.42,
+          0.11,
+          0.32
+        ],
+        "random": [
+          -0.04,
+          0.0,
+          -0.07
+        ]
+      },
+      "table_5": {
+        "chronological": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "popularity": [
+          6.15,
+          2.44,
+          -0.35
+        ],
+        "belief": [
+          0.63,
+          0.1,
+          0.58
+        ],
+        "random": [
+          -0.37,
+          -0.37,
+          0.01
+        ]
+      },
+      "table_7": {
+        "chronological": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "popularity": [
+          1.23,
+          0.0,
+          0.31
+        ],
+        "belief": [
+          0.52,
+          0.0,
+          0.94
+        ],
+        "random": [
+          -0.43,
+          0.0,
+          0.47
+        ]
+      }
+    },
+    "canonical_content_hashes": {
+      "table_4": "bd27c8483c7204803ac29b3c561f7c9f279f1bd90a497c9f38fc66b7f5b6dfbd",
+      "table_5": "9562538f6193cae0c12bc9bd9afa829901606f665d9a40fe5ddf46b4d29d991b",
+      "table_7": "6f5df4b5de0a536d5b2453da8ce39c82234a55931336b69e1ee8640fa3dd6b9c"
+    }
+  },
+  "target_evidence_records": [
+    {
+      "evidence_id": "table_7_appendix_targets",
+      "lineage_id": "paper2022_table_7",
+      "content_hash": "6f5df4b5de0a536d5b2453da8ce39c82234a55931336b69e1ee8640fa3dd6b9c",
+      "usage_role": "evaluation",
+      "split_name": "conditional_holdout"
+    }
+  ],
+  "assumption_ids": [
+    "proxy_retention_fraction_0.10",
+    "proxy_bound_margin_fraction_0.025",
+    "proxy_follower_bootstrap_2000",
+    "proxy_root_seed_2022",
+    "proxy_helric_inherits_false_main_table2_scenario",
+    "proxy_shape_covariance_binomial_plus_10pct_morphology",
+    "proxy_table_effect_variance_10pct_floor_0.01",
+    "proxy_effective_participant_sensitivity_0.75_1.25",
+    "proxy_figure_uncertainty_quadrature_delta_bootstrap"
+  ],
+  "reporting": {
+    "output_root": "outputs/paper2022_proxy",
+    "working_suffix": ".incomplete",
+    "finalization": "atomic_create_only"
+  }
+}

@@ -11,10 +11,9 @@ Use this file to give future Codex sessions high-signal project context.
   Gausen, Luk, and Guo's study on algorithmic newsfeed curation, measuring how
   chronological, belief-based, popularity-based, and random feed objectives
   affect information spread, belief purity, and validation fit.
-- Current stage: Phase 6 replication-fidelity repair with synthetic
-  Barabasi-Albert network snapshots, observed cascade snapshots, paper
-  probability runs, exact paper intervention targets, and dashboard verdict
-  tracking.
+- Current stage: strict Paper-2022 realignment. Phases 1–6 are preserved as an
+  exploratory/not-replicated scaffold; the isolated `paper2022` workflow is
+  fail-closed because the article and local data omit required evidence.
 - Main stakeholders/users: the project owner, future research collaborators,
   reviewers of a public GitHub replication package, and readers of a future
   paper or technical report.
@@ -75,16 +74,22 @@ Use this file to give future Codex sessions high-signal project context.
   scripts/run_phase5_counterfactuals.py --config
   configs/phase5_case_study_counterfactuals.json`, then `python3
   scripts/run_phase6_replication_fidelity.py --config
-  configs/phase6_replication_fidelity_repair.json`.
-- Run backend/dashboard/frontend: not applicable in the current preliminary
-  phase.
+  configs/phase6_replication_fidelity_repair.json`. Strict replay: `python3
+  scripts/run_paper2022_replication.py --config
+  configs/paper2022_strict.json` (expected exit code `2` while evidence is
+  blocked). Strict observed preprocessing and independent recalibration use
+  `scripts/prepare_paper2022_observed.py` and
+  `scripts/run_paper2022_recalibration.py`; both also fail closed until their
+  documented evidence gates pass.
+- Dashboard check: run `npm run check` from
+  `outputs/replication-dashboard/`.
 
 ## Important Constraints
 
-- Dependencies to avoid: avoid adding any dependency until the first
-  implementation task justifies it and the user approves. Expected future stack
-  is Python with NetworkX, NumPy/Pandas, SciPy or scikit-learn for calibration,
-  and Matplotlib/Seaborn for plots.
+- Dependencies: keep the simulator standard-library-only. The user approved an
+  optional, exactly pinned `research` group in `pyproject.toml` for NetworkX,
+  NumPy, SciPy, scikit-learn, and Matplotlib. Do not install or upgrade it
+  without a separate request.
 - Data/privacy constraints: use synthetic data first. Do not commit restricted
   raw Twitter-derived cascade data. If using the Ma et al. Twitter rumor dataset,
   document access, license/usage constraints, acquisition date, schema, and
@@ -97,11 +102,26 @@ Use this file to give future Codex sessions high-signal project context.
 
 ## Current Priorities
 
-- Generate paper-style figures and method notes from Phase 6 outputs.
-- Repair the simulation mechanism so popularity and belief curation reproduce
-  the paper's intervention directions and approximate magnitudes.
-- Replace template placeholder tests once Phase 1 coverage is stable.
-- Decide dependency management before adding plotting, pandas, NetworkX, or
-  full calibration search.
-- Keep implementation aligned with the five paper-derived replication design
-  criteria.
+- Run the canonical 256-design/256-particle proxy searches as recorded
+  research jobs; the real-snapshot reduced-budget smoke completed and correctly
+  concluded `non_identifiable`, but is not a scientific result.
+- Resolve strict ledger blockers from original author artifacts or documented
+  author clarification before numerical replay or tuning.
+- Obtain lawful follower metadata needed for the paper's case-specific observed
+  population proxy and empirical-validation gate.
+- Keep `published_parameter_replay`, `independent_recalibration`, appendix
+  confirmation, and 50-run robustness outputs separate.
+- Generate Tables 4/5/7 and figure-specific JSON data/spec artifacts for
+  Figures 2–9 only from one recorded eligible result; do not describe the JSON
+  artifacts as rendered publication figures.
+- Never promote a legacy Phase 1–6 result into a strict replication claim.
+- Keep `paper_best_reading` labelled as a best reading: its evidence file
+  records each reading's source, and its selection rule uses only Fig. 2.
+  Current result: no reading reproduces the paper's Phi effects (see
+  `experiments/paper2022/BEST_READING_RESULTS.md`).
+- The 2021 predecessor paper [17] is obtained (DOI 10.36190/2021.63; see
+  `experiments/paper2022/ACQUISITION_NOTES.md`). It supports the percentage
+  reading of Phi and the per-item reshare rule but has no newsfeed. An
+  exploratory deny-on-exposure reading (stage 3) cuts the per-item overshoot
+  from 23-62x to 3-5x Fig. 2's level but does not remove it, and still shows
+  no popularity amplification.

@@ -1,0 +1,412 @@
+{
+  "schema_version": "1.0",
+  "profile": "paper_literal",
+  "workflow": "published_parameter_replay",
+  "strict": true,
+  "fidelity_ledger_path": "experiments/paper2022/fidelity_ledger.json",
+  "simulation": {
+    "n_agents": {
+      "value": 1000,
+      "status": "paper_reported",
+      "paper_table": "2"
+    },
+    "average_node_degree": {
+      "value": 100,
+      "status": "paper_reported",
+      "paper_table": "2"
+    },
+    "average_posts_seen": {
+      "value": 40,
+      "status": "paper_reported",
+      "paper_table": "2"
+    },
+    "average_posts_seen_standard_deviation": {
+      "value": 20,
+      "status": "derived",
+      "source": "Section 3.3 specifies a standard deviation equal to half the mean."
+    },
+    "n_sims": {
+      "value": 5,
+      "status": "paper_reported",
+      "paper_table": "2"
+    },
+    "time_bin_minutes": {
+      "value": 60,
+      "status": "derived",
+      "source": "Section 4.1 measures simulation timesteps in hours."
+    },
+    "feed_algorithms": {
+      "value": [
+        "chronological",
+        "popularity",
+        "belief",
+        "random"
+      ],
+      "status": "paper_reported",
+      "source": "Section 3.3"
+    }
+  },
+  "model_evidence": {
+    "probability_distribution_family": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 and Table 3 state that probabilities are sampled from distributions but do not name the family.",
+      "blocker": "The per-agent probability sampler cannot be reproduced literally."
+    },
+    "probability_sampling_cadence": {
+      "status": "unresolved",
+      "value": null,
+      "source": "The paper does not state whether behavioral probabilities are drawn once per agent, once per run, or once per decision.",
+      "blocker": "Probability heterogeneity and paired-feed randomization cannot be reproduced without a sampling cadence."
+    },
+    "p_reshare_standard_deviation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 says calibrated standard deviations control the model, but Tables 3 and 6 report means only.",
+      "blocker": "The P_reshare distribution is incomplete."
+    },
+    "p_reject_standard_deviation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 says calibrated standard deviations control the model, but Tables 3 and 6 report means only.",
+      "blocker": "The P_reject distribution is incomplete."
+    },
+    "p_online_standard_deviation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 says calibrated standard deviations control the model, but Tables 3 and 6 report means only.",
+      "blocker": "The P_online distribution is incomplete."
+    },
+    "bayesian_true_distribution_mean": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Equation 2 names mu_T but supplies no value or initialization rule.",
+      "blocker": "P(E) cannot be evaluated."
+    },
+    "bayesian_true_distribution_standard_deviation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Equation 2 names sigma_T but supplies no value.",
+      "blocker": "P(E) cannot be evaluated."
+    },
+    "bayesian_agent_distribution_mean_rule": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Equation 3 names mu_A but does not define how a scalar current belief maps to a distribution mean over time.",
+      "blocker": "P(E|H) cannot be reproduced."
+    },
+    "bayesian_agent_distribution_standard_deviation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Equation 3 names sigma_A but supplies no value or update rule.",
+      "blocker": "P(E|H) cannot be evaluated."
+    },
+    "bayesian_exponent_sign_interpretation": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Equations 2 and 3 visibly print positive Gaussian exponents; the conventional density uses a negative sign.",
+      "blocker": "Strict execution must not silently correct or literalize a likely equation typo."
+    },
+    "state_transition_thresholds": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Figure 1 says to update state and beliefs but gives no thresholds for susceptible-to-believe or susceptible-to-deny.",
+      "blocker": "Post-evidence state transitions are under-specified."
+    },
+    "verified_user_proportion": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Sections 3.1 and 4.5 say this comes from real data, but no value is reported.",
+      "blocker": "Verified-agent initialization is under-specified."
+    },
+    "verified_user_reshare_effect": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Sections 3.1 and 4.5 say verified users have greater influence, but no formula or magnitude is reported.",
+      "blocker": "Verified-author reshare probability cannot be reproduced."
+    },
+    "popularity_score_combination": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.3 names per-tweet retweets and author followers but does not define how they are combined or tie-broken.",
+      "blocker": "Popularity ranking cannot be reproduced exactly."
+    },
+    "barabasi_albert_construction": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Sections 3.1 and 3.4 name a Barabasi-Albert network and Table 2 gives average degree only; direction, seed graph, attachment parameter, and projection are omitted.",
+      "blocker": "The follower graph cannot be recreated exactly."
+    },
+    "scheduler_order": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Figure 1 repeats for each agent but does not state activation order or whether updates are synchronous.",
+      "blocker": "Within-timestep causality is under-specified."
+    },
+    "tweet_visibility_window": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.3 refers to all neighbours' tweets but does not specify retention, expiry, or same-timestep visibility.",
+      "blocker": "The candidate feed set cannot be recreated exactly."
+    },
+    "random_seeds": {
+      "status": "unresolved",
+      "value": null,
+      "source": "The paper reports no topology, initialization, sampling, or behavior seeds.",
+      "blocker": "Published stochastic runs cannot be replayed bit-for-bit."
+    },
+    "initial_belief_distribution": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 reports beliefs sampled between 0 and 1 but does not state a distribution family or parameters.",
+      "blocker": "Initial beliefs cannot be sampled faithfully."
+    },
+    "initial_state_assignment": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Table 2 gives initially infected proportions, but the paper does not describe selection or allocation among the other three states.",
+      "blocker": "Initial agent states cannot be assigned exactly."
+    },
+    "initial_story_post_rule": {
+      "status": "unresolved",
+      "value": null,
+      "source": "The paper reports an initially infected fraction but does not state whether a source post or posts from every initial believer pre-exist at timestep zero.",
+      "blocker": "The initial feed contents and story exposure cannot be seeded without an unsupported assumption."
+    },
+    "online_post_and_read_rule": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Section 3.1 mentions sampled decisions to tweet and read after coming online, while Figure 1 shows deterministic tweeting and no separate probabilities.",
+      "blocker": "The online action branch is ambiguous."
+    },
+    "helric_initially_infected": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Appendix B says the same methodology was used but does not report the additional case's initial infected proportion.",
+      "blocker": "The appendix world cannot be initialized without inheritance by assumption."
+    },
+    "helric_timesteps": {
+      "status": "unresolved",
+      "value": null,
+      "source": "Appendix B does not report the additional case's numerical horizon.",
+      "blocker": "The appendix run horizon cannot be set without an assumption."
+    }
+  },
+  "cases": [
+    {
+      "case_name": "false_tupac_hiding",
+      "story_id": "505369323922522113",
+      "label": "false",
+      "role": "main_false",
+      "initially_infected": {
+        "value": 0.7,
+        "status": "paper_reported",
+        "paper_table": "2"
+      },
+      "timesteps": {
+        "value": 80,
+        "status": "paper_reported",
+        "paper_table": "2"
+      },
+      "probabilities": {
+        "p_reshare": 0.03669678,
+        "p_reject": 0.01459229,
+        "p_online": 0.10714111
+      },
+      "probabilities_provenance": {
+        "status": "paper_reported",
+        "paper_table": "3"
+      }
+    },
+    {
+      "case_name": "nonrumor_justin_bieber_loving_himself",
+      "story_id": "692812029611089920",
+      "label": "non-rumor",
+      "role": "main_non_false",
+      "initially_infected": {
+        "value": 0.5,
+        "status": "paper_reported",
+        "paper_table": "2"
+      },
+      "timesteps": {
+        "value": 40,
+        "status": "paper_reported",
+        "paper_table": "2"
+      },
+      "probabilities": {
+        "p_reshare": 0.0770166,
+        "p_reject": 0.06335449,
+        "p_online": 0.06335449
+      },
+      "probabilities_provenance": {
+        "status": "paper_reported",
+        "paper_table": "3"
+      }
+    },
+    {
+      "case_name": "false_helric_fredou",
+      "story_id": "553960736964476928",
+      "label": "false",
+      "role": "appendix_confirmation",
+      "initially_infected": null,
+      "timesteps": null,
+      "initially_infected_provenance": {
+        "status": "unresolved",
+        "evidence_id": "helric_initially_infected"
+      },
+      "timesteps_provenance": {
+        "status": "unresolved",
+        "evidence_id": "helric_timesteps"
+      },
+      "probabilities": {
+        "p_reshare": 0.02094727,
+        "p_reject": 0.00696533,
+        "p_online": 0.1000195
+      },
+      "probabilities_provenance": {
+        "status": "paper_reported",
+        "paper_table": "6"
+      }
+    }
+  ],
+  "observed_data": {
+    "dataset": "Twitter15 cascade data from Ma et al. (2017)",
+    "dataset_root": "data/rumor_detection_acl2017",
+    "time_bin_minutes": 60,
+    "source_count_policy": "count_once",
+    "population_proxy_formula": "(simulation_population / simulation_average_degree) * mean_real_followers",
+    "mean_real_followers_by_case": {
+      "false_tupac_hiding": {
+        "status": "unresolved",
+        "value": null,
+        "blocker": "Follower metadata is absent from the local cascade fixture."
+      },
+      "nonrumor_justin_bieber_loving_himself": {
+        "status": "unresolved",
+        "value": null,
+        "blocker": "Follower metadata is absent from the local cascade fixture."
+      },
+      "false_helric_fredou": {
+        "status": "unresolved",
+        "value": null,
+        "blocker": "Follower metadata is absent from the local cascade fixture."
+      }
+    },
+    "empirical_validation": {
+      "outcome_status": "blocked",
+      "reason": "Case-specific mean follower counts or author-provided validation artifacts are unavailable.",
+      "observed_phi_artifacts": {}
+    },
+    "digitized_figure_points": {
+      "status": "unresolved",
+      "path": null,
+      "allowed_use": "secondary_regression_evidence_only"
+    }
+  },
+  "paper_targets": {
+    "false_tupac_hiding": {
+      "status": "paper_reported",
+      "paper_table": "4",
+      "rows": {
+        "chronological": {
+          "change_phi_avg": 0.0,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.0
+        },
+        "popularity": {
+          "change_phi_avg": 6.04,
+          "change_phi_max": 1.11,
+          "change_belief_purity": -0.1
+        },
+        "belief": {
+          "change_phi_avg": 1.42,
+          "change_phi_max": 0.11,
+          "change_belief_purity": 0.32
+        },
+        "random": {
+          "change_phi_avg": -0.04,
+          "change_phi_max": 0.0,
+          "change_belief_purity": -0.07
+        }
+      }
+    },
+    "nonrumor_justin_bieber_loving_himself": {
+      "status": "paper_reported",
+      "paper_table": "5",
+      "rows": {
+        "chronological": {
+          "change_phi_avg": 0.0,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.0
+        },
+        "popularity": {
+          "change_phi_avg": 6.15,
+          "change_phi_max": 2.44,
+          "change_belief_purity": -0.35
+        },
+        "belief": {
+          "change_phi_avg": 0.63,
+          "change_phi_max": 0.1,
+          "change_belief_purity": 0.58
+        },
+        "random": {
+          "change_phi_avg": -0.37,
+          "change_phi_max": -0.37,
+          "change_belief_purity": 0.01
+        }
+      }
+    },
+    "false_helric_fredou": {
+      "status": "paper_reported",
+      "paper_table": "7",
+      "rows": {
+        "chronological": {
+          "change_phi_avg": 0.0,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.0
+        },
+        "popularity": {
+          "change_phi_avg": 1.23,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.31
+        },
+        "belief": {
+          "change_phi_avg": 0.52,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.94
+        },
+        "random": {
+          "change_phi_avg": -0.43,
+          "change_phi_max": 0.0,
+          "change_belief_purity": 0.47
+        }
+      }
+    }
+  },
+  "reporting": {
+    "output_root": "outputs/paper2022",
+    "paper_tables": [
+      "4",
+      "5",
+      "7"
+    ],
+    "paper_figures": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "outcome_statuses": [
+      "blocked",
+      "mechanism_pass",
+      "direction_pass",
+      "magnitude_compatible",
+      "empirical_validation_pass"
+    ],
+    "robustness_n_sims": 50
+  }
+}

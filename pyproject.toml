@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "social-feed-abm-replication"
+version = "0.1.0"
+description = "Independent replication of an agent-based model of algorithmic newsfeed curation."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+research = [
+  "matplotlib==3.9.4",
+  "networkx==3.2.1",
+  "numpy==1.26.4",
+  "scikit-learn==1.5.2",
+  "scipy==1.13.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["social_feed_abm*"]

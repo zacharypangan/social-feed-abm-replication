@@ -1,0 +1,1417 @@
+{
+  "schema_version": "1.0",
+  "ledger_id": "gausen-luk-guo-2022-strict-realignment",
+  "paper": {
+    "title": "Using Agent-Based Modelling to Evaluate the Impact of Algorithmic Curation on Social Media",
+    "authors": [
+      "Anna Gausen",
+      "Wayne Luk",
+      "Ce Guo"
+    ],
+    "year": 2022,
+    "manuscript_pages": 24,
+    "source_url": "https://spiral.imperial.ac.uk/server/api/core/bitstreams/f88c1285-e7cd-4a8d-ac9b-fcdc3f412bbc/content",
+    "retrieved_date": "2026-07-29",
+    "sha256": "eeadac5ff522afffbb431f94b0a32008a300603861db09b89d2ec250d8e94aa6",
+    "byte_length": 1477621,
+    "acquisition_notes": "experiments/paper2022/ACQUISITION_NOTES.md"
+  },
+  "status_vocabulary": [
+    "paper_reported",
+    "derived",
+    "author_confirmed",
+    "assumed",
+    "unresolved"
+  ],
+  "test_reference_semantics": {
+    "item_tests": "Stable fidelity-requirement identifiers used to trace intended coverage; they are not Python unittest node IDs.",
+    "implemented_suites": [
+      "tests/test_paper2022_model.py",
+      "tests/test_paper2022_observed.py",
+      "tests/test_paper2022_observed_pipeline.py",
+      "tests/test_paper2022_empirical.py",
+      "tests/test_paper2022_calibration.py",
+      "tests/test_paper2022_recalibration_workflow.py",
+      "tests/test_paper2022_experiment.py"
+    ],
+    "rule": "A requirement is not considered implemented merely because it has a test identifier; executable coverage and deliberate gaps are audited separately."
+  },
+  "strict_gate": {
+    "blocking_statuses": [
+      "assumed",
+      "unresolved"
+    ],
+    "rule": "A paper_literal workflow is blocked when any model-defining item required by that case and workflow has a blocking status.",
+    "candidate_parameter_rule": "A ledger item may remain unresolved when it explicitly names the active workflow under candidate_supplied_workflows; the workflow must substitute logged candidate values only in an isolated candidate configuration. This does not resolve paper provenance or make published replay eligible.",
+    "legacy_rule": "Phase 1-6 assumptions are available only through the explicitly named legacy_phase6 profile."
+  },
+  "items": [
+    {
+      "id": "equation_1_bayes_update",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.2",
+        "page": 7,
+        "equation": "1"
+      },
+      "statement": "P(H|E) = P(H) * P(E|H) / P(E).",
+      "unit": "probability",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "bayesian_posterior"
+      },
+      "tests": [
+        "paper2022.model.bayesian_formula"
+      ]
+    },
+    {
+      "id": "equation_2_evidence_density",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.2",
+        "page": 8,
+        "equation": "2"
+      },
+      "statement": "P(E) is printed as a normal-density-shaped expression using evidence X and true-distribution parameters mu_T and sigma_T.",
+      "literal_exponent_sign": "positive",
+      "unit": "density",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "bayesian_posterior"
+      },
+      "tests": [
+        "paper2022.model.bayesian_formula",
+        "paper2022.schema.strict_unresolved_bayesian_inputs"
+      ]
+    },
+    {
+      "id": "equation_3_conditional_evidence_density",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.2",
+        "page": 8,
+        "equation": "3"
+      },
+      "statement": "P(E|H) is printed as a normal-density-shaped expression using evidence X and agent-distribution parameters mu_A and sigma_A.",
+      "literal_exponent_sign": "positive",
+      "unit": "density",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "bayesian_posterior"
+      },
+      "tests": [
+        "paper2022.model.bayesian_formula",
+        "paper2022.schema.strict_unresolved_bayesian_inputs"
+      ]
+    },
+    {
+      "id": "equation_4_phi",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 9,
+        "equation": "4"
+      },
+      "statement": "Phi = N_tweets / N_agents at each timestep.",
+      "unit": "tweets per population proxy per timestep",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.phi_per_timestep",
+        "Paper2022ObservedTests.test_hourly_phi_counts_source_exactly_once"
+      ]
+    },
+    {
+      "id": "equation_5_belief_purity",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.2",
+        "page": 10,
+        "equation": "5"
+      },
+      "statement": "epsilon = 1 - sum(Delta for viewed posts) / N_posts.",
+      "unit": "dimensionless similarity",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "belief_purity"
+      },
+      "tests": [
+        "paper2022.feeds.current_author_belief_purity"
+      ]
+    },
+    {
+      "id": "equation_6_belief_difference",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.2",
+        "page": 10,
+        "equation": "6"
+      },
+      "statement": "Delta = absolute(agent current belief - neighbour current belief).",
+      "unit": "absolute probability difference",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "belief_purity"
+      },
+      "tests": [
+        "paper2022.feeds.current_author_belief_purity"
+      ]
+    },
+    {
+      "id": "equation_7_nrmse",
+      "category": "equation",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.3",
+        "page": 11,
+        "equation": "7"
+      },
+      "statement": "NRMSE = RMSE / (Phi_max - Phi_min), with the range described over simulation timesteps.",
+      "unit": "dimensionless error",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "equation_7_nrmse"
+      },
+      "tests": [
+        "Paper2022StrictErrorMetricTests.test_equation_7_nrmse_uses_simulated_phi_range",
+        "Paper2022StrictErrorMetricTests.test_strict_error_metrics_reject_undefined_or_invalid_series"
+      ]
+    },
+    {
+      "id": "figure_1_agent_states",
+      "category": "state_transition",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "The four states are susceptible, believe, deny, and cured.",
+      "unit": "categorical state",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/schema.py",
+        "symbol": "PaperAgent.state"
+      },
+      "tests": [
+        "paper2022.model.legal_state_transitions"
+      ]
+    },
+    {
+      "id": "figure_1_legal_state_transitions",
+      "category": "state_transition",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "The legal state transitions are susceptible to susceptible, believe, or deny; believe to believe or cured; deny remains deny; and cured remains cured.",
+      "unit": "categorical state transition",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "LEGAL_STATE_TRANSITIONS, _transition_agent_state"
+      },
+      "tests": [
+        "Paper2022FlowTests.test_only_figure_1_state_transitions_are_legal"
+      ]
+    },
+    {
+      "id": "figure_1_believer_order",
+      "category": "event_order",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "An online believer tweets before the rejection decision; rejection may move the agent from believe to cured.",
+      "unit": "ordered events within agent activation",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.believer_tweets_before_rejection"
+      ]
+    },
+    {
+      "id": "figure_1_susceptible_order",
+      "category": "event_order",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "An online susceptible agent follows the tweet, get-curated-newsfeed, then per-tweet view, reshare decision, and state/belief update path before reporting.",
+      "unit": "ordered events within agent activation",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.susceptible_branch_order"
+      ]
+    },
+    {
+      "id": "susceptible_only_feed_processing",
+      "category": "state_transition",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 6,
+        "figure": "1"
+      },
+      "statement": "Curated-feed viewing, retweeting, evidence integration, and state/belief updates are analysed only for susceptible agents.",
+      "unit": "state-gated behavior",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.only_susceptible_processes_feed"
+      ]
+    },
+    {
+      "id": "per_viewed_post_reshare",
+      "category": "event_order",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "The view-tweet and retweet-decision loop repeats for curated tweets, so P_reshare is evaluated per viewed post.",
+      "unit": "decision per viewed post",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.reshare_decision_per_post"
+      ]
+    },
+    {
+      "id": "offline_and_terminal_state_reporting",
+      "category": "event_order",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 7,
+        "figure": "1"
+      },
+      "statement": "Offline branches go directly to the agent reporter; deny and cured branches do not process a curated feed in Figure 1.",
+      "unit": "ordered events within agent activation",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.offline_and_terminal_state_branches"
+      ]
+    },
+    {
+      "id": "parameter_table_2_shared",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10,
+        "table": "2"
+      },
+      "statement": "Shared fixed values are N_agents=1000, average followers/node degree=100, mean N_posts=40, and N_sims=5.",
+      "value": {
+        "n_agents": 1000,
+        "average_node_degree": 100,
+        "average_posts_seen": 40,
+        "n_sims": 5
+      },
+      "unit": {
+        "n_agents": "agents",
+        "average_node_degree": "followers per agent",
+        "average_posts_seen": "posts per online feed view",
+        "n_sims": "runs per feed and case"
+      },
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/schema.py",
+        "symbol": "Paper2022Config"
+      },
+      "tests": [
+        "paper2022.schema.table_2_transcription"
+      ]
+    },
+    {
+      "id": "parameter_nposts_standard_deviation",
+      "category": "parameter",
+      "status": "derived",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "N_posts is sampled with standard deviation equal to mean N_posts / 2; with mean 40 this is 20.",
+      "value": 20,
+      "unit": "posts",
+      "derivation": "40 / 2",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/schema.py",
+        "symbol": "Paper2022Config.average_posts_seen_standard_deviation"
+      },
+      "tests": [
+        "paper2022.schema.nposts_sd_derivation"
+      ]
+    },
+    {
+      "id": "parameter_table_2_false_case",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10,
+        "table": "2"
+      },
+      "statement": "The main false case uses initially infected proportion 0.7 and 80 hourly timesteps.",
+      "value": {
+        "initially_infected": 0.7,
+        "timesteps": 80
+      },
+      "unit": {
+        "initially_infected": "population proportion",
+        "timesteps": "hours"
+      },
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases.false_tupac_hiding"
+      },
+      "tests": [
+        "paper2022.schema.table_2_transcription"
+      ]
+    },
+    {
+      "id": "parameter_table_2_non_false_case",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10,
+        "table": "2"
+      },
+      "statement": "The main non-false case uses initially infected proportion 0.5 and 40 hourly timesteps.",
+      "value": {
+        "initially_infected": 0.5,
+        "timesteps": 40
+      },
+      "unit": {
+        "initially_infected": "population proportion",
+        "timesteps": "hours"
+      },
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases.nonrumor_justin_bieber_loving_himself"
+      },
+      "tests": [
+        "paper2022.schema.table_2_transcription"
+      ]
+    },
+    {
+      "id": "parameter_table_3_probability_means",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10,
+        "table": "3"
+      },
+      "statement": "Table 3 reports the calibrated probability means for the two main cases, not the standard deviations.",
+      "value": {
+        "false_tupac_hiding": {
+          "p_reshare": 0.03669678,
+          "p_reject": 0.01459229,
+          "p_online": 0.10714111
+        },
+        "nonrumor_justin_bieber_loving_himself": {
+          "p_reshare": 0.0770166,
+          "p_reject": 0.06335449,
+          "p_online": 0.06335449
+        }
+      },
+      "unit": "probability mean",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases[].probabilities"
+      },
+      "tests": [
+        "paper2022.schema.table_3_transcription"
+      ]
+    },
+    {
+      "id": "parameter_table_6_probability_means",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "Appendix B",
+        "page": 23,
+        "table": "6"
+      },
+      "statement": "Table 6 reports the calibrated probability means for the Helric Fredou appendix case.",
+      "value": {
+        "p_reshare": 0.02094727,
+        "p_reject": 0.00696533,
+        "p_online": 0.1000195
+      },
+      "unit": "probability mean",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases.false_helric_fredou.probabilities"
+      },
+      "tests": [
+        "paper2022.schema.table_6_transcription"
+      ]
+    },
+    {
+      "id": "feed_objectives",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "The four independently applied objectives are chronological, beliefs, popularity, and random, uniform across agents within a simulation.",
+      "value": [
+        "chronological",
+        "belief",
+        "popularity",
+        "random"
+      ],
+      "unit": "categorical algorithm",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "rank_posts"
+      },
+      "tests": [
+        "paper2022.feeds.four_objectives"
+      ]
+    },
+    {
+      "id": "chronological_ranking",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "Chronological selects the most recent N_posts neighbours' tweets using time of post.",
+      "unit": "descending timestamp rank",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "rank_posts"
+      },
+      "tests": [
+        "paper2022.feeds.chronological_rank"
+      ]
+    },
+    {
+      "id": "belief_ranking",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "Beliefs selects N_posts from neighbours with beliefs most similar to the viewer's current belief.",
+      "unit": "ascending absolute current-belief difference",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "rank_posts"
+      },
+      "tests": [
+        "paper2022.feeds.current_belief_rank"
+      ]
+    },
+    {
+      "id": "popularity_ranking_inputs",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "Popularity accounts for the selected tweet's retweet count and the author neighbour's follower count.",
+      "unit": "per-post engagement and author followers",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "rank_posts"
+      },
+      "tests": [
+        "paper2022.feeds.per_tweet_popularity"
+      ]
+    },
+    {
+      "id": "random_ranking",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "Random selects a random group of N_posts tweets posted by neighbours.",
+      "unit": "random sample of candidate posts",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/feeds.py",
+        "symbol": "rank_posts"
+      },
+      "tests": [
+        "paper2022.feeds.random_rank_is_seeded"
+      ]
+    },
+    {
+      "id": "fixed_network_assumption",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.4",
+        "page": 8
+      },
+      "statement": "Connections between agents remain constant for the simulation.",
+      "unit": "network invariant",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/schema.py",
+        "symbol": "WorldSnapshot"
+      },
+      "tests": [
+        "paper2022.model.network_is_immutable_during_run"
+      ]
+    },
+    {
+      "id": "story_belief_independence",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.4",
+        "page": 8
+      },
+      "statement": "The analysed tweets are not aligned to a belief; infection/resharing must not use a belief-distance acceptance gate.",
+      "unit": "model assumption",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.story_belief_independence"
+      ]
+    },
+    {
+      "id": "false_non_false_same_logic",
+      "category": "parameter",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.4",
+        "page": 8
+      },
+      "statement": "False and non-false stories travel with the same model logic; only case parameters differ.",
+      "unit": "model invariant",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/model.py",
+        "symbol": "run_paper2022"
+      },
+      "tests": [
+        "paper2022.model.false_and_non_false_share_logic"
+      ]
+    },
+    {
+      "id": "data_case_selection",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.5 and Appendix B",
+        "page": 12
+      },
+      "statement": "Paper story text is matched to local Twitter15 IDs for Tupac, Justin Bieber, and Helric Fredou.",
+      "value": {
+        "false_tupac_hiding": "505369323922522113",
+        "nonrumor_justin_bieber_loving_himself": "692812029611089920",
+        "false_helric_fredou": "553960736964476928"
+      },
+      "unit": "Twitter story identifier",
+      "derivation": "Local source_tweets.txt text-to-ID match.",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases[].story_id"
+      },
+      "tests": [
+        "paper2022.schema.case_id_mapping"
+      ]
+    },
+    {
+      "id": "data_hourly_binning",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 9
+      },
+      "statement": "Cascade delays are assigned to zero-based hourly bins with floor(delay_minutes / 60), matching paper timesteps measured in hours.",
+      "unit": "hour",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "reconstruct_hourly_phi"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_hourly_phi_reports_every_event_beyond_horizon"
+      ]
+    },
+    {
+      "id": "data_real_population_proxy",
+      "category": "dataset_transformation",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10
+      },
+      "statement": "Real population proxy = (simulated population / simulation average node degree) * case mean real followers.",
+      "value": "(1000 / 100) * mean_real_followers",
+      "unit": "proxy users",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "case_population_proxy"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_case_population_proxy_uses_real_mean_followers",
+        "Paper2022ObservedTests.test_population_proxy_rejects_non_positive_inputs"
+      ]
+    },
+    {
+      "id": "data_source_count_once",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 9
+      },
+      "statement": "Count the originating tweet once in observed hourly N_tweets and suppress duplicate root/source records.",
+      "unit": "one source event",
+      "derivation": "Strict realignment decision: N_tweets denotes tweets about the story and the source is a tweet; the paper gives no root-record preprocessing rule.",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "reconstruct_hourly_phi"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_hourly_phi_counts_source_exactly_once"
+      ]
+    },
+    {
+      "id": "data_horizon_exclusion_audit",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10,
+        "table": "2"
+      },
+      "statement": "Exclude events at or beyond each case's configured number of hourly timesteps and report every excluded event with ID, delay, hour, type, and reason.",
+      "unit": "event audit record",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "ObservedPhiResult.out_of_horizon_events"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_hourly_phi_reports_every_event_beyond_horizon"
+      ]
+    },
+    {
+      "id": "data_input_checksums",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.5",
+        "page": 12
+      },
+      "statement": "Record SHA-256 hashes for each raw input file and the exact JSON config file used by preprocessing.",
+      "unit": "SHA-256 hexadecimal digest",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "sha256_file, sha256_json, checksums_for_paths"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_checksums_are_reproducible_and_json_key_order_is_ignored",
+        "Paper2022Acl2017PipelineTests.test_pipeline_sanitizes_ids_scales_phi_and_audits_exclusions"
+      ]
+    },
+    {
+      "id": "data_acl2017_strict_preprocessing_bridge",
+      "category": "dataset_transformation",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 9
+      },
+      "statement": "Prepare exactly one configured ACL2017 case as create-only JSON artifacts with local sequence event IDs, source counting, population scaling, and complete horizon accounting; do not emit raw tweet/user identifiers or source text.",
+      "unit": "sanitized case artifact set",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed_acl2017.py",
+        "symbol": "preprocess_acl2017_case"
+      },
+      "tests": [
+        "Paper2022Acl2017PipelineTests.test_pipeline_sanitizes_ids_scales_phi_and_audits_exclusions",
+        "Paper2022Acl2017PipelineTests.test_missing_follower_metadata_writes_blocked_phi_without_fallback",
+        "Paper2022Acl2017PipelineTests.test_cli_returns_two_for_evidence_blocked_case",
+        "Paper2022Acl2017PipelineTests.test_cli_reserves_exit_two_for_evidence_blocking"
+      ]
+    },
+    {
+      "id": "metric_phi_avg_phi_max",
+      "category": "metric",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "5",
+        "page": 12,
+        "table": "4"
+      },
+      "statement": "For each run, Phi_avg is the mean timestep Phi and Phi_max is the maximum timestep Phi; table values compare mean run-level metrics.",
+      "unit": "scaled tweet proportion",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/experiment.py",
+        "symbol": "_summarize_run_metrics"
+      },
+      "tests": [
+        "paper2022.experiment.mean_run_level_metrics"
+      ]
+    },
+    {
+      "id": "metric_relative_change",
+      "category": "metric",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "5",
+        "page": 12
+      },
+      "statement": "Relative change = (chosen objective value - chronological value) / chronological value for Phi_avg, Phi_max, and mean belief purity.",
+      "unit": "fraction relative to chronological",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/experiment.py",
+        "symbol": "_relative_effect_rows"
+      },
+      "tests": [
+        "paper2022.experiment.relative_change_uses_chronological"
+      ]
+    },
+    {
+      "id": "metric_timestep_aggregation",
+      "category": "metric",
+      "status": "paper_reported",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "5",
+        "page": 13
+      },
+      "statement": "Figures report per-timestep means and standard deviations across exactly five simulations for each feed and case.",
+      "unit": "mean and sample standard deviation across runs",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/experiment.py",
+        "symbol": "_summarize_timesteps"
+      },
+      "tests": [
+        "paper2022.experiment.five_run_timestep_mean_sd"
+      ]
+    },
+    {
+      "id": "metric_calibration_objective",
+      "category": "metric",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.3",
+        "page": 11
+      },
+      "statement": "Calibration uses a machine-learning surrogate and refines parameter selection by minimizing MSE to real-world Phi; validation reports RMSE and NRMSE.",
+      "unit": "squared and root-mean-square error",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py; src/social_feed_abm/paper2022/recalibration_workflow.py",
+        "symbol": "paper_rmse, equation_7_nrmse, run_paper2022_recalibration chronological MSE objective"
+      },
+      "tests": [
+        "Paper2022StrictErrorMetricTests.test_equation_7_nrmse_uses_simulated_phi_range",
+        "Paper2022StrictErrorMetricTests.test_strict_error_metrics_reject_undefined_or_invalid_series",
+        "Paper2022RecalibrationWorkflowTests.test_eligible_workflow_is_replayable_and_logs_common_random_numbers"
+      ]
+    },
+    {
+      "id": "validation_false_rmse_targets",
+      "category": "table_target",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.3",
+        "page": 11,
+        "figure": "2"
+      },
+      "statement": "The false-case chronological comparison reports RMSE 0.18 and NRMSE 0.25.",
+      "value": {
+        "rmse": 0.18,
+        "nrmse": 0.25
+      },
+      "unit": {
+        "rmse": "Phi",
+        "nrmse": "dimensionless"
+      },
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/empirical.py",
+        "symbol": "empirical_validation_verdict"
+      },
+      "tests": [
+        "Paper2022EmpiricalValidationTests.test_no_artifact_preserves_blocked_behavior",
+        "Paper2022EmpiricalValidationTests.test_absolute_artifact_passes_when_false_case_targets_are_compatible"
+      ]
+    },
+    {
+      "id": "table_4_false_targets",
+      "category": "table_target",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "5",
+        "page": 12,
+        "table": "4"
+      },
+      "statement": "All false-case relative-change targets, with Time mapped to chronological.",
+      "value": {
+        "chronological": [0.0, 0.0, 0.0],
+        "popularity": [6.04, 1.11, -0.1],
+        "belief": [1.42, 0.11, 0.32],
+        "random": [-0.04, 0.0, -0.07]
+      },
+      "column_order": [
+        "change_phi_avg",
+        "change_phi_max",
+        "change_belief_purity"
+      ],
+      "unit": "fraction relative to chronological",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "paper_targets.false_tupac_hiding"
+      },
+      "tests": [
+        "paper2022.schema.table_4_transcription"
+      ]
+    },
+    {
+      "id": "table_5_non_false_targets",
+      "category": "table_target",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "5",
+        "page": 13,
+        "table": "5"
+      },
+      "statement": "All non-false-case relative-change targets, with Time mapped to chronological.",
+      "value": {
+        "chronological": [0.0, 0.0, 0.0],
+        "popularity": [6.15, 2.44, -0.35],
+        "belief": [0.63, 0.1, 0.58],
+        "random": [-0.37, -0.37, 0.01]
+      },
+      "column_order": [
+        "change_phi_avg",
+        "change_phi_max",
+        "change_belief_purity"
+      ],
+      "unit": "fraction relative to chronological",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "paper_targets.nonrumor_justin_bieber_loving_himself"
+      },
+      "tests": [
+        "paper2022.schema.table_5_transcription"
+      ]
+    },
+    {
+      "id": "table_7_appendix_targets",
+      "category": "table_target",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "Appendix B",
+        "page": 24,
+        "table": "7"
+      },
+      "statement": "All additional-case relative-change targets, with Time mapped to chronological.",
+      "value": {
+        "chronological": [0.0, 0.0, 0.0],
+        "popularity": [1.23, 0.0, 0.31],
+        "belief": [0.52, 0.0, 0.94],
+        "random": [-0.43, 0.0, 0.47]
+      },
+      "column_order": [
+        "change_phi_avg",
+        "change_phi_max",
+        "change_belief_purity"
+      ],
+      "unit": "fraction relative to chronological",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "paper_targets.false_helric_fredou"
+      },
+      "tests": [
+        "paper2022.schema.table_7_transcription"
+      ]
+    },
+    {
+      "id": "unresolved_probability_distribution_family",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1 and 4.1",
+        "page": 6,
+        "table": "3 and 6"
+      },
+      "statement": "The probability distribution family is omitted.",
+      "unit": "distribution family",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.probability_distribution_family"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_probability_distribution_family"
+      ]
+    },
+    {
+      "id": "unresolved_probability_standard_deviations",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "blocking_workflows": [
+        "published_parameter_replay",
+        "appendix_confirmation"
+      ],
+      "candidate_supplied_workflows": [
+        "independent_recalibration"
+      ],
+      "paper_reference": {
+        "section": "3.1 and 4.1",
+        "page": 6,
+        "table": "3 and 6"
+      },
+      "statement": "The three calibrated behavioral-probability standard deviations are omitted. Published replay requires them as evidence; independent recalibration supplies them as candidate parameters and keeps this paper-provenance item unresolved.",
+      "unit": "probability standard deviation",
+      "implementation": {
+        "file": "configs/paper2022_strict.json; src/social_feed_abm/paper2022/recalibration_workflow.py",
+        "symbol": "model_evidence.*_standard_deviation; _candidate_config"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_probability_standard_deviations",
+        "Paper2022RecalibrationWorkflowTests.test_eligible_workflow_is_replayable_and_logs_common_random_numbers"
+      ]
+    },
+    {
+      "id": "unresolved_probability_sampling_cadence",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 6
+      },
+      "statement": "The paper does not state whether behavioral probabilities are sampled once per agent, once per run, or once per decision.",
+      "unit": "probability sampling schedule",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.probability_sampling_cadence"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_probability_sampling_cadence",
+        "paper2022.model.probability_sampling_cadence"
+      ]
+    },
+    {
+      "id": "unresolved_bayesian_parameters_and_sign",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.2",
+        "page": 8,
+        "equation": "2 and 3"
+      },
+      "statement": "mu_T, sigma_T, mu_A mapping, sigma_A, and whether the printed positive exponent is intentional are unresolved.",
+      "unit": "belief distribution specification",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.bayesian_*"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_bayesian_inputs"
+      ]
+    },
+    {
+      "id": "unresolved_state_initialization_and_thresholds",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 6,
+        "figure": "1"
+      },
+      "statement": "Initial belief distribution, initial allocation among four states, post-evidence state thresholds, and the ambiguous online tweet/read rule are omitted.",
+      "unit": "state-machine specification",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.initial_* and state_transition_thresholds and online_post_and_read_rule"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_state_machine"
+      ]
+    },
+    {
+      "id": "unresolved_initial_story_post_rule",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1",
+        "page": 6,
+        "figure": "1"
+      },
+      "statement": "The initially infected fraction is reported, but the paper does not state whether a source post or posts from all initial believers pre-exist at timestep zero.",
+      "unit": "initial story-post seeding rule",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.initial_story_post_rule"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_initial_story_post_rule",
+        "paper2022.model.initial_story_post_rule"
+      ]
+    },
+    {
+      "id": "unresolved_verified_user_effects",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1 and 4.5",
+        "page": 12
+      },
+      "statement": "Verified-user proportion and the magnitude/formula of their extra reshare influence are not reported.",
+      "unit": "population proportion and reshare effect",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.verified_user_proportion and verified_user_reshare_effect"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_verified_effects"
+      ]
+    },
+    {
+      "id": "unresolved_popularity_combination",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.3",
+        "page": 8
+      },
+      "statement": "The formula, normalization, weighting, and tie-breaking that combine tweet retweets with author followers are omitted.",
+      "unit": "ranking score",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.popularity_score_combination"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_popularity_rule"
+      ]
+    },
+    {
+      "id": "unresolved_ba_construction",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1 and 3.4",
+        "page": 8
+      },
+      "statement": "The Barabasi-Albert direction/projection, initial graph, attachment parameter, and mapping from average degree 100 are omitted.",
+      "unit": "network construction specification",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.barabasi_albert_construction"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_ba_construction"
+      ]
+    },
+    {
+      "id": "unresolved_scheduler_visibility_seeds",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "paper_reference": {
+        "section": "3.1 and Figure 1",
+        "page": 7
+      },
+      "statement": "Agent activation order/synchronicity, post visibility and retention, and all stochastic seeds are omitted.",
+      "unit": "event scheduling and reproducibility specification",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.scheduler_order, tweet_visibility_window, random_seeds"
+      },
+      "tests": [
+        "paper2022.schema.strict_unresolved_scheduler_visibility_seeds"
+      ]
+    },
+    {
+      "id": "unresolved_helric_fixed_parameters",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": true,
+      "blocking_workflows": [
+        "appendix_confirmation"
+      ],
+      "paper_reference": {
+        "section": "Appendix B",
+        "page": 22
+      },
+      "statement": "Appendix B reports Table 6 probability means but not the Helric initial infected proportion or numerical timestep horizon.",
+      "unit": "population proportion and hours",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "model_evidence.helric_initially_infected and helric_timesteps"
+      },
+      "tests": [
+        "paper2022.schema.appendix_case_blocks_without_fixed_values"
+      ]
+    },
+    {
+      "id": "unresolved_observed_follower_metadata",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 10
+      },
+      "statement": "Case-specific mean real follower counts are absent locally, so observed Phi and empirical validation are blocked without using a fixed 1,000 denominator.",
+      "unit": "followers per real account",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/observed.py",
+        "symbol": "missing_follower_metadata_blocker"
+      },
+      "tests": [
+        "Paper2022ObservedTests.test_missing_follower_metadata_returns_structured_blocker"
+      ]
+    },
+    {
+      "id": "unresolved_calibration_surrogate",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.3",
+        "page": 11
+      },
+      "statement": "The surrogate model type, training design, parameter ranges, standard-deviation search, optimizer, and stopping rule are not reported.",
+      "unit": "calibration procedure specification",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/calibration.py; src/social_feed_abm/paper2022/recalibration_workflow.py; scripts/run_paper2022_recalibration.py",
+        "symbol": "run_independent_recalibration, run_calibration_search, run_paper2022_recalibration (explicit independent utilities, not the omitted paper optimizer)"
+      },
+      "tests": [
+        "Paper2022CalibrationTests.test_search_is_replayable_and_logs_all_six_parameters",
+        "Paper2022CalibrationTests.test_surrogate_search_improves_on_seeded_initial_design",
+        "Paper2022CalibrationTests.test_two_case_recalibration_runs_isolated_searches",
+        "Paper2022CalibrationTests.test_two_case_recalibration_requires_exact_case_set",
+        "Paper2022RecalibrationWorkflowTests.test_canonical_config_blocks_before_optimizer_evaluation",
+        "Paper2022RecalibrationWorkflowTests.test_eligible_workflow_is_replayable_and_logs_common_random_numbers"
+      ]
+    },
+    {
+      "id": "workflow_profile_separation",
+      "category": "provenance",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "repository realignment",
+        "page": null
+      },
+      "statement": "paper_literal is fail-closed; legacy_phase6 preserves exploratory assumptions; no unlabeled hybrid profile is permitted.",
+      "unit": "execution profile",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/schema.py",
+        "symbol": "PAPER_PROFILES, Paper2022Config.assert_runnable"
+      },
+      "tests": [
+        "paper2022.schema.profile_validation",
+        "paper2022.schema.strict_unresolved_fields_fail_closed"
+      ]
+    },
+    {
+      "id": "workflow_case_roles",
+      "category": "provenance",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.4 and Appendix B",
+        "page": 12
+      },
+      "statement": "Tupac and Bieber are the two main case-specific calibration/validation cases; Helric is appendix_confirmation and is not pooled into the main calibration.",
+      "unit": "workflow role",
+      "implementation": {
+        "file": "configs/paper2022_strict.json",
+        "symbol": "cases[].role"
+      },
+      "tests": [
+        "paper2022.schema.case_roles"
+      ]
+    },
+    {
+      "id": "workflow_outcome_statuses",
+      "category": "provenance",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "repository realignment",
+        "page": null
+      },
+      "statement": "Inputs are provenance, not matches. Outcomes use blocked, mechanism_pass, direction_pass, magnitude_compatible, and empirical_validation_pass.",
+      "unit": "verdict vocabulary",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/experiment.py",
+        "symbol": "OUTCOME_STATUSES"
+      },
+      "tests": [
+        "paper2022.experiment.input_provenance_is_not_outcome_match"
+      ]
+    },
+    {
+      "id": "workflow_paired_worlds_and_rng",
+      "category": "provenance",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.1",
+        "page": 9
+      },
+      "statement": "Initialize one case/run world, clone it across four objectives, and partition RNG streams for topology, beliefs/states, activity, feed sampling, and behavior; record all seeds and the world hash.",
+      "unit": "paired experimental design",
+      "implementation": {
+        "file": "src/social_feed_abm/paper2022/experiment.py",
+        "symbol": "run_paper2022_experiment"
+      },
+      "tests": [
+        "paper2022.experiment.identical_world_hashes_across_feeds",
+        "paper2022.experiment.rng_stream_isolation",
+        "paper2022.experiment.replay_stability"
+      ]
+    },
+    {
+      "id": "figure_7_sensitivity_protocol",
+      "category": "metric",
+      "status": "paper_reported",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "Appendix A",
+        "page": 22,
+        "figure": "7"
+      },
+      "statement": "For the false case, run three repeats for each N_sims value from 2 through 10 and plot the average simulation-output MSE against N_sims.",
+      "unit": {
+        "n_sims": "runs per repeat",
+        "repeats": "3 repeats",
+        "mse": "mean squared Phi error"
+      },
+      "implementation": {
+        "file": "scripts/run_paper2022_replication.py",
+        "symbol": "_figure_artifacts"
+      },
+      "tests": [
+        "Paper2022ExperimentTests.test_blocked_cli_writes_structured_immutable_run_record"
+      ]
+    },
+    {
+      "id": "unresolved_figure_7_mse_definition",
+      "category": "unresolved_requirement",
+      "status": "unresolved",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "Appendix A",
+        "page": 22,
+        "figure": "7"
+      },
+      "statement": "Appendix A does not identify the reference curve used in the simulation-output MSE or publish sensitivity-run seeds, so Figure 7 cannot be regenerated numerically without an explicit interpretation.",
+      "unit": "sensitivity metric and random-seed specification",
+      "implementation": {
+        "file": "scripts/run_paper2022_replication.py",
+        "symbol": "_figure_artifacts (blocked Figure 7 artifact)"
+      },
+      "tests": [
+        "Paper2022ExperimentTests.test_blocked_cli_writes_structured_immutable_run_record"
+      ]
+    },
+    {
+      "id": "workflow_figures_and_tables",
+      "category": "provenance",
+      "status": "derived",
+      "required_for_strict_execution": false,
+      "paper_reference": {
+        "section": "4.3, 5, Appendix A, Appendix B",
+        "page": 11
+      },
+      "statement": "Generate equivalents of Tables 4, 5, and 7 and Figures 2 through 9 from the same immutable recorded results.",
+      "unit": "report artifact",
+      "implementation": {
+        "file": "scripts/run_paper2022_replication.py",
+        "symbol": "main"
+      },
+      "tests": [
+        "Paper2022ExperimentTests.test_blocked_cli_writes_structured_immutable_run_record",
+        "Paper2022ExperimentTests.test_golden_preprocessing_to_four_feeds_aggregation_and_verdict"
+      ]
+    }
+  ]
+}

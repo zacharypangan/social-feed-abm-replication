@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "profile": "paper_best_reading",
+  "workflow": "best_reading_docking",
+  "description": "Documented best reading of Gausen, Luk and Guo (2022). Stage 1 runs a pre-declared grid of mechanism readings and selects one with a pre-declared rule that uses only the paper's published chronological simulation (Fig. 2). Stage 2 runs robustness variants of the selected reading and a larger Monte Carlo check. Stage 3 runs a separately declared exploratory block with the same Fig. 2 test and checks, without revisiting the stage-1 selection. Tables 4, 5 and 7 are never used to select a reading. Results are best-reading results, not a literal or author-confirmed replication.",
+  "evidence_path": "experiments/paper2022/best_reading_evidence.json",
+  "seed": 3546915,
+  "simulation": {
+    "n_agents": 1000,
+    "n_followers": 100,
+    "posts_seen_mean": 40,
+    "posts_seen_sd": 20,
+    "n_sims": 5
+  },
+  "readings": {
+    "network": "undirected",
+    "reshare_unit": "per_item",
+    "phi_scale": "agents_per_follower",
+    "feed_unit": "neighbour_latest_post",
+    "retweet_count_scope": "latest_post",
+    "popularity_score": "retweets_plus_followers",
+    "probability_sd_ratio": 0.5,
+    "verified_proportion": 0.0,
+    "verified_reshare_multiplier": 1.0,
+    "bayes_true_mean": 0.5,
+    "bayes_true_sd": 0.28867513459481287,
+    "bayes_agent_sd": 0.28867513459481287,
+    "bayes_exponent": "conventional_negative",
+    "exposure_rule": "retweet_only"
+  },
+  "mechanism_grid": {
+    "network": ["undirected", "directed_follow"],
+    "reshare_unit": ["per_item", "per_view"],
+    "feed_unit": ["neighbour_latest_post", "post"]
+  },
+  "selection": {
+    "case": "false_tupac_hiding",
+    "reference": "best_reading_evidence.json item fit_evaluation_convention, paper_figure_2_simulated_markers",
+    "ratio_band": [0.5, 2.0],
+    "rule": "For each grid reading, compare the mean chronological Phi series over runs with the paper's Fig. 2 simulated markers at the 30 non-seed marker steps. A reading is consistent when the ratio of mean Phi (simulated / paper) lies within ratio_band. The selected reading is the consistent reading with the lowest RMSE against the markers; if none is consistent, the lowest-RMSE reading is reported and flagged."
+  },
+  "robustness_variants": [
+    {
+      "id": "lexicographic_popularity",
+      "description": "Popularity ranks by retweets first, then followers.",
+      "overrides": {"popularity_score": "retweets_then_followers"}
+    },
+    {
+      "id": "cumulative_retweets",
+      "description": "Popularity uses the author's cumulative retweet count.",
+      "overrides": {"retweet_count_scope": "cumulative"}
+    },
+    {
+      "id": "homogeneous_probabilities",
+      "description": "Every agent uses the mean probabilities (sd = 0).",
+      "overrides": {"probability_sd_ratio": 0.0}
+    },
+    {
+      "id": "wide_probabilities",
+      "description": "Per-agent probability sd = mean.",
+      "overrides": {"probability_sd_ratio": 1.0}
+    },
+    {
+      "id": "verified_users_on",
+      "description": "Illustrative: 1% of agents verified; their posts are reshared with twice the probability.",
+      "overrides": {"verified_proportion": 0.01, "verified_reshare_multiplier": 2.0}
+    },
+    {
+      "id": "narrow_agent_belief",
+      "description": "Bayesian sigma_A = 0.1.",
+      "overrides": {"bayes_agent_sd": 0.1}
+    },
+    {
+      "id": "literal_positive_exponent",
+      "description": "Eqs. 1 to 3 with the printed positive exponent.",
+      "overrides": {"bayes_exponent": "literal_positive"}
+    },
+    {
+      "id": "strict_scale_reading",
+      "description": "Phi divides by N_agents and round(initially_infected x N_agents) agents start as believers (the paper_literal scale reading).",
+      "overrides": {"phi_scale": "agent_fraction"}
+    }
+  ],
+  "monte_carlo_check": {
+    "n_sims": 50,
+    "purpose": "Re-run the selected reading with 50 paired runs to show how much of each 5-run relative change is Monte Carlo noise."
+  },
+  "exploratory_readings": {
+    "id": "deny_on_exposure",
+    "declared": "2026-12-10",
+    "status": "Exploratory. Declared after the predecessor paper [17] was read and before any run with this rule.",
+    "rationale": "Section 3.1 (p.6) defines deny as agents who have seen and not believed the story, but no declared reading lets an agent enter deny. [17] has a transition from exposure to deny, with a small probability of its own. This block tests whether ending unshared story views in deny makes the Fig. 1 per-item rule consistent with Fig. 2.",
+    "base_overrides": {"reshare_unit": "per_item", "exposure_rule": "deny_unshared_story"},
+    "grid": {
+      "network": ["undirected", "directed_follow"],
+      "feed_unit": ["neighbour_latest_post", "post"]
+    },
+    "rule": "Apply the stage-1 Fig. 2 test and ratio band to these four readings only. The consistent reading with the lowest RMSE against the markers is the exploratory pick; if none is consistent, the lowest-RMSE reading is reported, flagged and still used. The pick gets the stage-2 robustness variants and the 50-run check. The stage-1 selection is not revisited. Tables 4, 5 and 7 are reported but not used to choose.",
+    "expectation": "Each susceptible agent makes at most one decision on the story, so about the seed count plus mean P_reshare x N_agents agents can ever believe: about 44 for Tupac, 82 for Bieber and 27 for Helric. Spread should fall far below the per-item grid readings. Whether it reaches the Fig. 2 band was not predicted."
+  },
+  "bootstrap_repetitions": 2000,
+  "cases": [
+    {
+      "case_name": "false_tupac_hiding",
+      "story_id": "505369323922522113",
+      "label": "false",
+      "role": "main_false",
+      "initially_infected": 0.7,
+      "timesteps": 80,
+      "p_online": 0.10714111,
+      "p_reshare": 0.03669678,
+      "p_reject": 0.01459229,
+      "observed_denominator": 99.0,
+      "observed_tree_path": "data/rumor_detection_acl2017/twitter15/tree/505369323922522113.txt"
+    },
+    {
+      "case_name": "nonrumor_justin_bieber_loving_himself",
+      "story_id": "692812029611089920",
+      "label": "non-rumor",
+      "role": "main_non_false",
+      "initially_infected": 0.5,
+      "timesteps": 40,
+      "p_online": 0.06335449,
+      "p_reshare": 0.0770166,
+      "p_reject": 0.06335449,
+      "observed_denominator": 373.9,
+      "observed_tree_path": "data/rumor_detection_acl2017/twitter15/tree/692812029611089920.txt"
+    },
+    {
+      "case_name": "false_helric_fredou",
+      "story_id": "553960736964476928",
+      "label": "false",
+      "role": "appendix_confirmation",
+      "initially_infected": 0.6,
+      "timesteps": 80,
+      "p_online": 0.1000195,
+      "p_reshare": 0.02094727,
+      "p_reject": 0.00696533,
+      "observed_denominator": 92.1,
+      "observed_tree_path": "data/rumor_detection_acl2017/twitter15/tree/553960736964476928.txt"
+    }
+  ],
+  "reporting": {
+    "output_root": "outputs/paper2022_best_reading"
+  }
+}
