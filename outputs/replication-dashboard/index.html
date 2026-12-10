@@ -206,10 +206,57 @@
         <section class="summary-grid" id="summary-grid" aria-label="Replication summary"></section>
 
         <section class="band">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Strict evidence gates</p>
+              <h2>Paper-Literal Eligibility And Blockers</h2>
+            </div>
+          </div>
+          <div class="phase-grid" id="strict-gate-grid"></div>
+          <div class="criteria-list" id="strict-blocker-list"></div>
+        </section>
+
+        <section class="band" id="best-reading-band">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Best-reading profile</p>
+              <h2>A Documented Reading Of The Paper, Beside The Strict Path</h2>
+            </div>
+            <span class="tag next">Best reading, not a replication</span>
+          </div>
+          <p class="section-lede" id="best-reading-lede"></p>
+          <div class="verdict-grid" id="best-reading-summary"></div>
+          <div class="best-reading-charts">
+            <article class="chart-card" id="best-reading-figure-2"></article>
+            <article class="chart-card" id="best-reading-ratios"></article>
+          </div>
+          <article class="verdict-table-card best-reading-table" id="best-reading-candidates"></article>
+          <div class="section-head compact best-reading-subhead">
+            <div>
+              <p class="eyebrow">Tables 4, 5 and 7</p>
+              <h2>Simulated Vs Paper Feed Effects</h2>
+            </div>
+          </div>
+          <p class="section-lede">
+            Relative change from the chronological feed. In each pair the upper,
+            lighter bar is the paper's value and the lower bar is the simulated
+            mean. Each metric uses one scale across the three cases.
+          </p>
+          <div
+            class="effect-toggle"
+            id="best-reading-effect-toggle"
+            role="group"
+            aria-label="Monte Carlo check shown"
+          ></div>
+          <div class="intervention-grid" id="best-reading-effects"></div>
+          <p class="case-meta best-reading-source" id="best-reading-source"></p>
+        </section>
+
+        <section class="band">
         <div class="section-head">
           <div>
             <p class="eyebrow">Phase status</p>
-            <h2>Progress Toward Paper Replication</h2>
+            <h2>Legacy Exploratory Scaffold</h2>
           </div>
         </div>
         <div class="phase-grid" id="phase-grid"></div>
@@ -240,7 +287,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Cases</p>
-            <h2>Observed Cascades And Calibrated Simulation Metrics</h2>
+            <h2>Legacy Cascades And Exploratory Metrics</h2>
           </div>
         </div>
         <div class="case-grid" id="case-grid"></div>
@@ -250,7 +297,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Fit curves</p>
-            <h2>Observed Vs Calibrated Phi</h2>
+            <h2>Legacy Observed Vs Calibrated Phi</h2>
           </div>
         </div>
         <div class="chart-grid" id="phi-chart-grid"></div>
@@ -260,7 +307,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Curation interventions</p>
-            <h2>Actual Vs Paper Feed Effects</h2>
+            <h2>Legacy Phase 6 Vs Paper Feed Effects</h2>
           </div>
         </div>
         <div class="intervention-grid" id="curation-intervention-grid"></div>
@@ -289,8 +336,8 @@
       <section class="band">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Fidelity repair</p>
-            <h2>Phase 6 Target Verdicts</h2>
+            <p class="eyebrow">Archived diagnostic</p>
+            <h2>Legacy Phase 6 Outcome Verdicts</h2>
           </div>
         </div>
         <div class="verdict-grid" id="phase6-verdict-grid"></div>
@@ -301,7 +348,7 @@
           <div class="section-head compact">
             <div>
               <p class="eyebrow">Paper tables</p>
-              <h2>Relative Feed Effects</h2>
+              <h2>Legacy Relative Feed Effects</h2>
             </div>
           </div>
           <div class="comparison-list" id="relative-change-list"></div>

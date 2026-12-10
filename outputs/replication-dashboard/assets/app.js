@@ -10,9 +10,27 @@ const titleize = (value) =>
     .replace(/\b\w/g, (char) => char.toUpperCase())
     .replace("Nonrumor", "Non-Rumor");
 
+const strictPassStatuses = new Set([
+  "mechanism_pass",
+  "direction_pass",
+  "magnitude_compatible",
+  "empirical_validation_pass"
+]);
+
+const gatePasses = (gate) =>
+  Array.isArray(gate.passing_statuses) &&
+  gate.passing_statuses.includes(gate.status);
+
+const gateStatusClass = (gate) => {
+  if (gatePasses(gate)) return "complete";
+  if (gate.status === "blocked") return "partial";
+  if (strictPassStatuses.has(gate.status)) return "next";
+  return "pending";
+};
+
 const statusClass = (status) => {
-  if (status === "complete" || status === "matched") return "complete";
-  if (status === "next" || status === "directionally_matched") return "next";
+  if (status === "complete" || strictPassStatuses.has(status)) return "complete";
+  if (status === "next" || status === "exploratory" || status === "configured_from_paper") return "next";
   return status === "partial" || status === "blocked" ? "partial" : "pending";
 };
 
@@ -63,7 +81,7 @@ const conceptCards = [
 
 const feedObjectives = [
   ["Chronological", "Newest candidate posts first", "Baseline behavior to calibrate before interventions"],
-  ["Popularity", "Posts with more retweets, followers, and recency first", "Tests whether popularity amplification increases spread"],
+  ["Popularity", "Uses per-post retweets and author followers; the exact combination and tie-break are unresolved", "Tests whether popularity amplification increases spread"],
   ["Belief", "Posts closest to the viewing agent's belief first", "Tests whether similarity-based curation increases purity"],
   ["Random", "Candidate posts shuffled before viewing", "A comparison condition that removes directed ranking pressure"]
 ];
@@ -605,19 +623,33 @@ function loopNode(x, y, number, title, note) {
 }
 
 function renderSummary(data) {
-  const completePhases = data.phases.filter((phase) => phase.status === "complete").length;
-  const criteriaComplete = data.faithfulness.filter((item) => item.status === "complete").length;
+  const strict = data.paper2022 ?? { profile: "paper_literal", gates: [], blockers: [] };
+  const blockedGates = strict.gates.filter((gate) => gate.status === "blocked");
+  const passedGates = strict.gates.filter(gatePasses);
+  const strictStatus = blockedGates.length || strict.blockers.length
+    ? "blocked"
+    : passedGates.length === strict.gates.length
+      ? "eligible"
+      : "pending";
   const caseCount = data.cases.length;
   const outputCount = data.provenance.outputs.length;
-  const runCount = data.visual_summary?.phase5_simulation_run_count ?? 0;
+  const exploratoryStages = data.phases.filter((phase) => phase.status === "exploratory").length;
 
-  document.getElementById("overall-status").textContent = `${completePhases}/${data.phases.length} phases complete`;
+  document.getElementById("overall-status").textContent = `${strict.profile}: ${strictStatus}`;
 
+  const bestCheck = (data.paper2022_best_reading?.effects ?? []).find((effect) => effect.stage === 2);
   const cards = [
     ["Cases", caseCount, "Paper-relevant Twitter15 cascades"],
-    ["Phases", `${completePhases}/${data.phases.length}`, "Implemented replication stages"],
-    ["Criteria", `${criteriaComplete}/${data.faithfulness.length}`, "Paper design criteria satisfied"],
-    ["Runs", runCount, "Phase 5 calibrated simulations"],
+    ["Strict gates", `${passedGates.length}/${strict.gates.length}`, "Derived from evidence-aware outcome gates"],
+    ["Blockers", strict.blockers.length, "Required evidence gaps; execution fails closed"],
+    ...(bestCheck
+      ? [[
+          "Best reading",
+          `${bestCheck.scorecard.direction_matches}/${bestCheck.scorecard.scored_cells}`,
+          "Paper effect directions matched; not a replication"
+        ]]
+      : []),
+    ["Legacy", `${exploratoryStages}/${data.phases.length}`, "Implemented scaffold stages, not replicated"],
     ["Outputs", outputCount, "Tracked dashboard provenance paths"]
   ];
 
@@ -631,6 +663,522 @@ function renderSummary(data) {
         </article>`
     )
     .join("");
+}
+
+function renderStrictGates(strict) {
+  const gateContainer = document.getElementById("strict-gate-grid");
+  const blockerContainer = document.getElementById("strict-blocker-list");
+  gateContainer.innerHTML = strict.gates
+    .map((gate) => `
+      <article class="phase-card">
+        <span class="tag ${gateStatusClass(gate)}">${gate.status}</span>
+        <h3>${gate.name}</h3>
+        <p class="phase-meta"><strong>Evidence:</strong> ${gate.evidence}</p>
+        <p class="phase-meta"><strong>Passing status:</strong> ${gate.passing_statuses.join(" or ")}</p>
+      </article>`)
+    .join("");
+  blockerContainer.innerHTML = strict.blockers
+    .map((blocker) => `
+      <article class="criterion">
+        <span class="dot partial"></span>
+        <div><h3>${titleize(blocker)}</h3><p>Required by paper_literal; no strict default is supplied.</p></div>
+      </article>`)
+    .join("");
+}
+
+const BEST_READING_SHORT = {
+  reshare_unit: { per_item: "Per item", per_view: "Per view" },
+  network: { undirected: "undirected", directed_follow: "directed" },
+  feed_unit: { neighbour_latest_post: "latest post", post: "all posts" }
+};
+
+const BEST_READING_SERIES_ORDER = ["without_exploratory_rule", "exploratory_pick", "selected"];
+
+const BEST_READING_SERIES_CLASS = {
+  selected: "selected",
+  exploratory_pick: "exploratory",
+  without_exploratory_rule: "context"
+};
+
+const BEST_READING_METRICS = [
+  ["phi_avg", "Phi avg"],
+  ["phi_max", "Phi max"],
+  ["belief_purity_avg", "Purity"]
+];
+
+const BEST_READING_FEEDS = ["popularity", "belief", "random"];
+
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+
+const capitalize = (text) => (text ? text[0].toUpperCase() + text.slice(1) : "");
+
+const shortReading = (readings = {}) =>
+  ["reshare_unit", "network", "feed_unit"]
+    .map((key) => BEST_READING_SHORT[key][readings[key]] ?? readings[key])
+    .filter(Boolean)
+    .join(" · ");
+
+const formatRatio = (value) => `${formatNumber(value, value >= 10 ? 1 : 2)}×`;
+
+const niceStep = (raw) => {
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const normalized = raw / magnitude;
+  return (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+};
+
+function renderBestReading(block, cases) {
+  const band = document.getElementById("best-reading-band");
+  const stages = (block?.stages ?? []).filter((stage) => stage.candidates?.length);
+  const stageOne = stages.find((stage) => stage.stage === 1);
+  if (!block || !stageOne) {
+    band.hidden = true;
+    return;
+  }
+  const stageThree = stages.find((stage) => stage.stage === 3);
+  const [low, high] = block.figure_2.ratio_band;
+  document.getElementById("best-reading-lede").textContent = [
+    "Where the paper is ambiguous or silent, each choice is a recorded reading with its source.",
+    `A reading passes when its chronological run lies within ${low}–${high}× of the paper's Fig. 2 level (${titleize(block.figure_2.case)}).`,
+    "The selected reading is then compared with Tables 4, 5 and 7.",
+    stageThree
+      ? `Stage 3 tests an exploratory ${stageThree.id.replaceAll("_", "-")} rule the same way; it does not change the selection.`
+      : ""
+  ].join(" ");
+  renderBestReadingSummary(block, stageOne, stageThree);
+  renderBestReadingFigure2(block.figure_2);
+  renderBestReadingRatios(block, stages);
+  renderBestReadingCandidates(block, stages);
+  renderBestReadingEffects(block, cases);
+  renderBestReadingSource(block.source ?? {});
+}
+
+function renderBestReadingSummary(block, stageOne, stageThree) {
+  const [low, high] = block.figure_2.ratio_band;
+  const selected = stageOne.candidates.find((row) => row.variant_id === stageOne.pick);
+  const primary = stageOne.candidates.find((row) => row.variant_id === stageOne.declared_primary);
+  const [selectedHead, ...selectedRest] = (selected?.label ?? "").split(", ");
+  const check = (block.effects ?? []).find((effect) => effect.stage === 2);
+  const cards = [
+    [
+      "Fig. 2 test",
+      `${stageOne.candidates.filter((row) => row.consistent).length} of ${stageOne.candidates.length}`,
+      `Stage-1 readings within ${low}–${high}× of the paper's chronological level`
+    ],
+    [
+      "Selected reading",
+      capitalize(selectedHead),
+      `${capitalize(selectedRest.join(", "))}.` +
+        (primary && primary !== selected
+          ? ` The declared primary (${primary.label.split(", ")[0]}) runs at ${formatRatio(primary.ratio)} the paper's level.`
+          : "")
+    ]
+  ];
+  if (check) {
+    const score = check.scorecard;
+    cards.push([
+      "Paper effects",
+      `${score.direction_matches} of ${score.scored_cells}`,
+      `Directions matched by the selected reading over ${check.n_sims} runs; ${score.magnitude_matches} within 2×; Phi order right in ${score.phi_avg_order_matches} of ${score.phi_avg_order_cases} cases`
+    ]);
+  }
+  if (stageThree) {
+    const ratios = stageThree.candidates.map((row) => row.ratio);
+    cards.push([
+      "Stage 3, exploratory",
+      `${stageThree.candidates.filter((row) => row.consistent).length} of ${stageThree.candidates.length}`,
+      `${capitalize(stageThree.id.replaceAll("_", "-"))} readings within the band; they run at ${formatRatio(Math.min(...ratios))} to ${formatRatio(Math.max(...ratios))} the paper's level`
+    ]);
+  }
+  document.getElementById("best-reading-summary").innerHTML = cards
+    .map(([label, value, note]) => `
+      <article class="metric-card">
+        <p class="metric-label">${escapeHtml(label)}</p>
+        <div class="metric-value small">${escapeHtml(value)}</div>
+        <p class="metric-note">${escapeHtml(note)}</p>
+      </article>`)
+    .join("");
+}
+
+function renderBestReadingFigure2(figure) {
+  const container = document.getElementById("best-reading-figure-2");
+  const series = BEST_READING_SERIES_ORDER
+    .map((kind) => (figure.series ?? []).find((item) => item.kind === kind))
+    .filter(Boolean);
+  const markers = figure.paper_markers ?? [];
+  if (!series.length) {
+    container.innerHTML = `<p class="case-meta">This run has no Fig. 2 series.</p>`;
+    return;
+  }
+  const offset = figure.x_offset ?? 1;
+  const width = 560;
+  const height = 236;
+  const pad = { left: 44, right: 12, top: 14, bottom: 28 };
+  const plotWidth = width - pad.left - pad.right;
+  const plotHeight = height - pad.top - pad.bottom;
+  const context = series.find((item) => item.kind === "without_exploratory_rule");
+  const pick = series.find((item) => item.kind === "exploratory_pick");
+  const scaled = series.filter((item) => item !== context);
+  const peak = Math.max(0.1, ...markers.map(([, value]) => value), ...scaled.flatMap((item) => item.mean_phi));
+  const step = niceStep(peak / 4);
+  const yTop = Math.ceil(peak / step - 1e-9) * step;
+  const xMax = Math.max(
+    ...series.map((item) => item.mean_phi.length - 1 + offset),
+    ...markers.map(([x]) => x)
+  );
+  const xFor = (x) => pad.left + ((x - offset) / Math.max(1, xMax - offset)) * plotWidth;
+  const yFor = (value) => pad.top + (1 - value / yTop) * plotHeight;
+  const pathFor = (values) => values
+    .map((value, k) => `${k ? "L" : "M"}${xFor(k + offset).toFixed(1)} ${yFor(value).toFixed(1)}`)
+    .join(" ");
+
+  const pickParts = (pick?.label ?? "").split(", ");
+  const extra = context ? pickParts.filter((part) => !context.label.split(", ").includes(part)) : [];
+  const names = {
+    selected: `Selected: ${(series.find((item) => item.kind === "selected")?.label ?? "").split(", ")[0]}`,
+    exploratory_pick: `Stage-3 pick: ${[pickParts[0], ...extra].join(", ")}`,
+    without_exploratory_rule: `${capitalize(pickParts[0])}, without ${extra.join(", ") || "the stage-3 rule"}`
+  };
+
+  const yTicks = [];
+  for (let value = 0; value <= yTop + 1e-9; value += step) yTicks.push(Number(value.toFixed(10)));
+  const xTicks = [offset, ...Array.from({ length: Math.floor(xMax / 10) }, (_, index) => (index + 1) * 10)]
+    .filter((x) => x >= offset && x <= xMax);
+
+  let annotation = "";
+  let contextNote = "";
+  if (context) {
+    const exit = context.mean_phi.findIndex((value) => value > yTop);
+    const top = Math.max(...context.mean_phi);
+    const topHour = context.mean_phi.indexOf(top) + offset;
+    if (exit >= 0) {
+      const x = xFor(exit + offset);
+      const anchorEnd = x > pad.left + plotWidth * 0.6;
+      annotation = `<text class="br-annotation" x="${(anchorEnd ? x - 6 : x + 6).toFixed(1)}" y="${pad.top + 10}" text-anchor="${anchorEnd ? "end" : "start"}">↑ off scale: peaks at ${formatNumber(top, 2)} (hour ${topHour})</text>`;
+      contextNote = ` The gray line leaves the scale and peaks at Phi ${formatNumber(top, 2)} in hour ${topHour}.`;
+    }
+  }
+
+  const tableSeries = [...series].reverse();
+  container.innerHTML = `
+    <div class="chart-card-head">
+      <div>
+        <h3>Chronological Phi by hour, ${escapeHtml(titleize(figure.case))}</h3>
+        <p class="case-meta">Paper's Fig. 2 run against the mean of ${escapeHtml(series[0].n_runs)} simulated runs per reading</p>
+      </div>
+    </div>
+    <div class="legend br-legend">
+      <span><i class="legend-dot paper"></i>Paper, Fig. 2</span>
+      ${tableSeries.map((item) => `<span><i class="legend-line ${BEST_READING_SERIES_CLASS[item.kind]}"></i>${escapeHtml(names[item.kind])}</span>`).join("")}
+    </div>
+    <div class="chart-frame">
+      <svg class="line-chart br-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Chronological Phi by hour: the paper's Fig. 2 run and the simulated readings">
+        <defs>
+          <clipPath id="br-fig2-clip"><rect x="${pad.left}" y="${pad.top}" width="${plotWidth}" height="${plotHeight}"></rect></clipPath>
+        </defs>
+        ${yTicks.map((value) => `
+          <line class="br-grid" x1="${pad.left}" x2="${width - pad.right}" y1="${yFor(value).toFixed(1)}" y2="${yFor(value).toFixed(1)}"></line>
+          <text class="br-tick" x="${pad.left - 6}" y="${(yFor(value) + 3.5).toFixed(1)}" text-anchor="end">${formatNumber(value, 2)}</text>`).join("")}
+        ${xTicks.map((x) => `<text class="br-tick" x="${xFor(x).toFixed(1)}" y="${height - 8}" text-anchor="middle">${x}</text>`).join("")}
+        <g clip-path="url(#br-fig2-clip)">
+          ${series.map((item) => `<path class="br-line ${BEST_READING_SERIES_CLASS[item.kind]}" d="${pathFor(item.mean_phi)}"></path>`).join("")}
+        </g>
+        ${markers.map(([x, value]) => `<circle class="br-marker" cx="${xFor(x).toFixed(1)}" cy="${yFor(value).toFixed(1)}" r="4"></circle>`).join("")}
+        ${annotation}
+        <line class="br-crosshair" x1="0" x2="0" y1="${pad.top}" y2="${height - pad.bottom}" visibility="hidden"></line>
+        <rect class="br-hit" x="${pad.left}" y="${pad.top}" width="${plotWidth}" height="${plotHeight}" tabindex="0" aria-label="Values by hour; use the arrow keys to move"></rect>
+      </svg>
+      <div class="chart-tooltip" hidden></div>
+    </div>
+    <p class="case-meta">${escapeHtml(figure.note ?? "")}${escapeHtml(contextNote)}</p>
+    <details class="table-view">
+      <summary>Values at the Fig. 2 marker hours</summary>
+      <table class="case-table">
+        <thead>
+          <tr><th class="num">Hour</th><th class="num">Paper</th>${tableSeries.map((item) => `<th class="num">${escapeHtml(names[item.kind])}</th>`).join("")}</tr>
+        </thead>
+        <tbody>
+          ${markers.map(([x, value]) => `
+            <tr>
+              <td class="num">${x}</td>
+              <td class="num">${formatNumber(value, 2)}</td>
+              ${tableSeries.map((item) => {
+                const simulated = item.mean_phi[x - offset];
+                return `<td class="num">${simulated === undefined ? "–" : formatNumber(simulated, 3)}</td>`;
+              }).join("")}
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </details>`;
+
+  const svg = container.querySelector("svg");
+  const hit = svg.querySelector(".br-hit");
+  const crosshair = svg.querySelector(".br-crosshair");
+  const frame = container.querySelector(".chart-frame");
+  const tooltip = container.querySelector(".chart-tooltip");
+  const markerAt = new Map(markers.map(([x, value]) => [x, value]));
+  let current = null;
+  const show = (hour) => {
+    current = Math.min(xMax, Math.max(offset, hour));
+    const x = xFor(current);
+    crosshair.setAttribute("x1", x);
+    crosshair.setAttribute("x2", x);
+    crosshair.setAttribute("visibility", "visible");
+    const title = document.createElement("strong");
+    title.textContent = `Hour ${current}`;
+    const rows = [];
+    if (markerAt.has(current)) rows.push(["legend-dot paper", "Paper, Fig. 2", markerAt.get(current)]);
+    tableSeries.forEach((item) => {
+      const value = item.mean_phi[current - offset];
+      if (value !== undefined) {
+        rows.push([`legend-line ${BEST_READING_SERIES_CLASS[item.kind]}`, names[item.kind], value]);
+      }
+    });
+    tooltip.replaceChildren(title, ...rows.map(([keyClass, name, value]) => {
+      const row = document.createElement("div");
+      row.className = "tooltip-row";
+      const key = document.createElement("i");
+      key.className = keyClass;
+      const strong = document.createElement("strong");
+      strong.textContent = formatNumber(value, 3);
+      const label = document.createElement("span");
+      label.textContent = name;
+      row.append(key, strong, label);
+      return row;
+    }));
+    tooltip.hidden = false;
+    const box = svg.getBoundingClientRect();
+    const frameBox = frame.getBoundingClientRect();
+    const scale = box.width / width;
+    const pointX = box.left - frameBox.left + x * scale;
+    let left = pointX + 12;
+    if (left + tooltip.offsetWidth > frameBox.width) left = pointX - tooltip.offsetWidth - 12;
+    tooltip.style.left = `${Math.max(0, left)}px`;
+    tooltip.style.top = `${Math.round(pad.top * scale)}px`;
+  };
+  const hide = () => {
+    crosshair.setAttribute("visibility", "hidden");
+    tooltip.hidden = true;
+  };
+  hit.addEventListener("pointermove", (event) => {
+    const box = svg.getBoundingClientRect();
+    const svgX = ((event.clientX - box.left) / box.width) * width;
+    show(Math.round(offset + ((svgX - pad.left) / plotWidth) * (xMax - offset)));
+  });
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("focus", () => show(current ?? markers[0]?.[0] ?? offset));
+  hit.addEventListener("blur", hide);
+  hit.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      show((current ?? offset) + (event.key === "ArrowRight" ? 1 : -1));
+    } else if (event.key === "Escape") {
+      hide();
+    }
+  });
+}
+
+function renderBestReadingRatios(block, stages) {
+  const container = document.getElementById("best-reading-ratios");
+  const [low, high] = block.figure_2.ratio_band;
+  const ratios = stages.flatMap((stage) => stage.candidates.map((row) => row.ratio)).filter((value) => value > 0);
+  const lowest = Math.min(low / 2, ...ratios.map((value) => value / 1.5));
+  const highest = Math.max(high * 2, ...ratios.map((value) => value * 1.5));
+  const span = Math.log10(highest) - Math.log10(lowest);
+  const position = (value) => ((Math.log10(value) - Math.log10(lowest)) / span) * 100;
+  const ticks = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]
+    .filter((value) => value >= lowest && value <= highest);
+  const bandStyle = `left:${position(low).toFixed(2)}%;width:${(position(high) - position(low)).toFixed(2)}%`;
+  const grid = ticks.map((value) => `<i class="ratio-grid" style="left:${position(value).toFixed(2)}%"></i>`).join("");
+  const groups = stages.map((stage) => {
+    const heading = stage.stage === 1
+      ? "Stage 1 · mechanism grid"
+      : `Stage ${stage.stage} · ${stage.id.replaceAll("_", " ")} (exploratory)`;
+    const rows = [...stage.candidates]
+      .sort((left, right) => left.ratio - right.ratio)
+      .map((row) => {
+        const tags = [];
+        if (row.variant_id === stage.pick) tags.push(stage.stage === 1 ? "selected" : "pick");
+        if (row.variant_id === stage.declared_primary) tags.push("declared primary");
+        const summary = `${capitalize(row.label)}: ${formatRatio(row.ratio)} the paper's level, RMSE ${formatNumber(row.rmse_vs_paper_markers, 3)} against the Fig. 2 markers`;
+        return `
+          <div class="ratio-row" title="${escapeHtml(summary)}">
+            <span class="ratio-name">${escapeHtml(shortReading(row.readings))}${tags.map((tag) => ` <em>${escapeHtml(tag)}</em>`).join("")}</span>
+            <span class="ratio-track">
+              <i class="ratio-band" style="${bandStyle}"></i>${grid}
+              <i class="ratio-dot stage-${stage.stage}" style="left:${position(row.ratio).toFixed(2)}%"></i>
+            </span>
+            <strong class="ratio-value">${formatRatio(row.ratio)}</strong>
+          </div>`;
+      })
+      .join("");
+    return `<p class="ratio-group">${escapeHtml(heading)}</p>${rows}`;
+  }).join("");
+  container.innerHTML = `
+    <div class="chart-card-head">
+      <div>
+        <h3>Fig. 2 test for every reading</h3>
+        <p class="case-meta">Simulated ÷ paper mean chronological Phi at the marker hours, on a log scale</p>
+      </div>
+    </div>
+    <div class="legend br-legend">
+      <span><i class="legend-band"></i>Consistent, ${low}–${high}×</span>
+      <span><i class="legend-dot stage-1"></i>Stage 1</span>
+      ${stages.some((stage) => stage.stage === 3) ? `<span><i class="legend-dot stage-3"></i>Stage 3, exploratory</span>` : ""}
+    </div>
+    <div class="ratio-plot">
+      <div class="ratio-row ratio-axis" aria-hidden="true">
+        <span class="ratio-name"></span>
+        <span class="ratio-track">${ticks.map((value) => `<span style="left:${position(value).toFixed(2)}%">${value}×</span>`).join("")}</span>
+        <span class="ratio-value"></span>
+      </div>
+      ${groups}
+    </div>
+    <p class="case-meta">Each value is the mean over the runs at the Fig. 2 marker hours, leaving out the seed hour. The table below lists every value.</p>`;
+}
+
+function renderBestReadingCandidates(block, stages) {
+  const agents = block.source?.simulation?.n_agents;
+  const rows = stages.flatMap((stage) => [...stage.candidates].sort((left, right) => left.ratio - right.ratio).map((row) => {
+    const notes = [];
+    if (row.variant_id === stage.pick) notes.push(stage.stage === 1 ? "selected" : "exploratory pick");
+    if (row.variant_id === stage.declared_primary) notes.push("declared primary");
+    return `
+      <tr>
+        <td class="num">${stage.stage}</td>
+        <td>${escapeHtml(capitalize(row.label))}${notes.length ? `<br><span class="case-meta">${escapeHtml(notes.join(", "))}</span>` : ""}</td>
+        <td class="num">${formatRatio(row.ratio)}</td>
+        <td class="num">${formatNumber(row.rmse_vs_paper_markers, 3)}</td>
+        <td><span class="tag ${row.consistent ? "complete" : "partial"}">${row.consistent ? "yes" : "no"}</span></td>
+        <td class="num">${row.nrmse_vs_observed === null || row.nrmse_vs_observed === undefined ? "–" : formatNumber(row.nrmse_vs_observed, 3)}</td>
+        <td class="num">${formatNumber(row.final_believers, 1)}</td>
+        <td class="num">${formatNumber(row.final_deniers ?? 0, 1)}</td>
+      </tr>`;
+  })).join("");
+  document.getElementById("best-reading-candidates").innerHTML = `
+    <div class="chart-card-head">
+      <div>
+        <h3>Every reading tested</h3>
+        <p class="case-meta">${escapeHtml(titleize(block.figure_2.case))}, chronological feed. Final believers and deniers are means at the last hour${agents ? `, out of ${formatNumber(agents, 0)} agents` : ""}.</p>
+      </div>
+    </div>
+    <table class="case-table">
+      <thead>
+        <tr>
+          <th class="num">Stage</th><th>Reading</th><th class="num">Ratio to Fig. 2</th><th class="num">RMSE vs Fig. 2</th>
+          <th>Consistent</th><th class="num">NRMSE vs observed</th><th class="num">Final believers</th><th class="num">Final deniers</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function effectVerdict(row) {
+  if (!row.scored) return ["not scored", "pending"];
+  if (row.direction_match && row.magnitude_within_factor_2) return ["direction and size", "complete"];
+  if (row.direction_match) return ["direction only", "next"];
+  if (row.magnitude_within_factor_2) return ["size only", "next"];
+  return ["neither", "partial"];
+}
+
+function renderBestReadingEffects(block, cases) {
+  const toggle = document.getElementById("best-reading-effect-toggle");
+  const grid = document.getElementById("best-reading-effects");
+  const effects = block.effects ?? [];
+  if (!effects.length) {
+    toggle.hidden = true;
+    grid.innerHTML = `<article class="chart-card"><p class="case-meta">This run has no Monte Carlo check.</p></article>`;
+    return;
+  }
+  const labels = new Map((cases ?? []).map((item) => [item.case_name, item.label]));
+  const caseOrder = (cases ?? []).map((item) => item.case_name);
+  const caseRank = (name) => (caseOrder.includes(name) ? caseOrder.indexOf(name) : caseOrder.length);
+  const orderText = (order) => (order ?? []).map(titleize).join(" > ") || "n/a";
+  toggle.innerHTML = effects
+    .map((effect, index) => `
+      <button type="button" data-index="${index}" aria-pressed="${index === 0}">
+        ${escapeHtml(effect.stage === 3 ? `Stage-3 pick, ${effect.n_sims} runs` : `Selected reading, ${effect.n_sims} runs`)}
+      </button>`)
+    .join("");
+  const draw = (index) => {
+    const effect = effects[index];
+    toggle.querySelectorAll("button").forEach((button) => {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.index) === index));
+    });
+    const maxAbs = Object.fromEntries(BEST_READING_METRICS.map(([metric]) => [
+      metric,
+      Math.max(
+        0.05,
+        ...effect.rows
+          .filter((row) => row.metric === metric)
+          .flatMap((row) => [Math.abs(row.relative_change), Math.abs(row.paper_target ?? 0)])
+      )
+    ]));
+    const caseNames = [...new Set(effect.rows.map((row) => row.case_name))].sort(
+      (left, right) => caseRank(left) - caseRank(right)
+    );
+    grid.innerHTML = caseNames
+      .map((caseName) => {
+        const ordering = effect.ordering?.[caseName] ?? {};
+        const label = labels.get(caseName);
+        const feeds = BEST_READING_FEEDS.map((feed) => {
+          const metrics = BEST_READING_METRICS.map(([metric, metricLabel]) => {
+            const row = effect.rows.find((item) =>
+              item.case_name === caseName && item.feed === feed && item.metric === metric
+            );
+            if (!row) return "";
+            const [verdict, verdictClass] = effectVerdict(row);
+            return pairedInterventionBar(
+              metricLabel,
+              Number(row.relative_change),
+              Number(row.paper_target ?? 0),
+              maxAbs[metric],
+              verdict,
+              { actualLabel: "simulated", verdictClass, actualClass: effect.stage === 3 ? "exploratory" : "" }
+            );
+          }).join("");
+          return `
+            <div class="intervention-row">
+              <div class="intervention-feed">${titleize(feed)}</div>
+              <div class="intervention-metrics">${metrics}</div>
+            </div>`;
+        }).join("");
+        return `
+          <article class="intervention-card">
+            <div class="chart-card-head">
+              <div>
+                ${label ? `<span class="tag ${label === "false" ? "next" : "complete"}">${escapeHtml(label)}</span>` : ""}
+                <h3>${escapeHtml(titleize(caseName))}</h3>
+              </div>
+            </div>
+            <p class="case-meta">Phi avg order. Simulated: ${escapeHtml(orderText(ordering.phi_avg_order_actual))}. Paper: ${escapeHtml(orderText(ordering.phi_avg_order_paper))}.</p>
+            <div class="intervention-list">${feeds}</div>
+          </article>`;
+      })
+      .join("");
+  };
+  toggle.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("click", () => draw(Number(button.dataset.index)));
+  });
+  draw(0);
+}
+
+function renderBestReadingSource(source) {
+  const simulation = source.simulation ?? {};
+  document.getElementById("best-reading-source").innerHTML = [
+    `Run <code>${escapeHtml(source.run_directory)}</code>`,
+    `config <code>${escapeHtml(source.config_path)}</code> (sha256 ${escapeHtml(String(source.config_sha256 ?? "").slice(0, 12))})`,
+    `seed ${escapeHtml(source.seed)}`,
+    `${formatNumber(simulation.n_agents ?? 0, 0)} agents, ${escapeHtml(simulation.n_sims)} runs per reading`,
+    `finished ${escapeHtml(String(source.finished_utc ?? "").slice(0, 10))}`,
+    `write-up in <code>${escapeHtml(source.results_note)}</code>`
+  ].join(" · ") + ".";
 }
 
 function renderPhiCharts(cases) {
@@ -763,7 +1311,12 @@ function interventionRow(caseName, row, metrics, targetIndex, maxAbs) {
     </div>`;
 }
 
-function pairedInterventionBar(label, actual, target, maxAbs, verdict) {
+function pairedInterventionBar(label, actual, target, maxAbs, verdict, options = {}) {
+  const {
+    actualLabel = "legacy",
+    verdictClass = statusClass(verdict),
+    actualClass = ""
+  } = options;
   const targetWidth = Math.min(50, Math.abs(target / maxAbs) * 50);
   const actualWidth = Math.min(50, Math.abs(actual / maxAbs) * 50);
   const targetStyle = target >= 0
@@ -776,15 +1329,15 @@ function pairedInterventionBar(label, actual, target, maxAbs, verdict) {
     <div class="intervention-metric">
       <div class="intervention-label">
         <span>${label}</span>
-        <strong class="${statusClass(verdict)}">${verdict}</strong>
+        <strong class="${verdictClass}">${verdict}</strong>
       </div>
       <div class="paired-track">
         <i class="zero"></i>
         <i class="target-bar" style="${targetStyle}"></i>
-        <i class="actual-bar" style="${actualStyle}"></i>
+        <i class="actual-bar ${actualClass}" style="${actualStyle}"></i>
       </div>
       <div class="paired-values">
-        <span>actual ${formatNumber(actual, 2)}</span>
+        <span>${actualLabel} ${formatNumber(Math.round(actual * 100) / 100 + 0, 2)}</span>
         <span>paper ${formatNumber(target, 2)}</span>
       </div>
     </div>`;
@@ -864,7 +1417,9 @@ function renderCascadeSnapshots(cases) {
 
 function renderPhase6Verdicts(data) {
   const container = document.getElementById("phase6-verdict-grid");
-  const verdicts = data.phase6?.verdict_rows ?? [];
+  const verdicts = (data.phase6?.verdict_rows ?? []).filter((row) =>
+    row.metric?.startsWith("change_")
+  );
   const fidelity = data.phase6?.model_fidelity ?? {};
   if (!verdicts.length) {
     container.innerHTML = `<article class="chart-card"><p class="case-meta">Run Phase 6 to compute target verdicts.</p></article>`;
@@ -875,10 +1430,10 @@ function renderPhase6Verdicts(data) {
     return acc;
   }, {});
   const cards = [
-    ["Network", fidelity.network_model ?? "unknown", "Synthetic social graph"],
-    ["Beliefs", fidelity.belief_update_mode ?? "unknown", "Belief update mode"],
-    ["Nposts", "sampled", `Mean 40, std 20 in Phase 6`],
-    ["Verdicts", `${statusCounts.matched ?? 0}/${verdicts.length}`, "Exact target matches"]
+    ["Profile", data.phase6?.profile ?? "legacy_phase6", "Exploratory / not replicated"],
+    ["Outcomes", verdicts.length, "Point-estimate diagnostics only"],
+    ["Diverged", statusCounts.diverged ?? 0, "Legacy outcomes unlike the paper"],
+    ["Claim", "ineligible", `${fidelity.network_model ?? "synthetic"} assumptions remain legacy-only`]
   ];
   container.innerHTML = `
     ${cards.map(([label, value, note]) => `
@@ -1254,6 +1809,8 @@ loadData()
   .then((data) => {
     const displayCases = mergePhase6Cases(data.cases);
     renderSummary(data);
+    renderStrictGates(data.paper2022);
+    renderBestReading(data.paper2022_best_reading, data.cases);
     renderPhases(data.phases);
     renderFaithfulness(data.faithfulness);
     renderProvenance(data.provenance);

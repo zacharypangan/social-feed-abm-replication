@@ -12609,29 +12609,29 @@
   ],
   "faithfulness": [
     {
-      "assessment": "False and non-rumor cases are selected and labeled; full misinformation behavior calibration remains future work.",
+      "assessment": "The strict model applies one paper-style story-processing mechanism to false and non-false stories; numerical execution is blocked by unresolved model evidence.",
       "name": "Misinformation modeling",
-      "status": "partial"
+      "status": "mechanism_pass"
     },
     {
-      "assessment": "Phase 6 uses a deterministic Barabasi-Albert directed projection with diagnostics and dashboard snapshots; it is still synthetic, not calibrated to observed follower edges.",
+      "assessment": "The article does not fully specify the Barabasi-Albert construction, edge direction, or scheduler visibility needed for strict replay.",
       "name": "Social network ABM",
-      "status": "partial"
+      "status": "blocked"
     },
     {
-      "assessment": "Observed Phi targets, chronological RMSE/NRMSE fitting, and calibrated four-feed case-study comparisons are implemented; final paper-quality plots remain future work.",
+      "assessment": "Local cascade trees lack follower metadata required for the paper's case-specific population proxy, so empirical validation is blocked.",
       "name": "Empirical calibration and validation",
-      "status": "partial"
+      "status": "blocked"
     },
     {
-      "assessment": "Phase 6 adds Bayesian-style belief updates, background posts, sampled feed sizes, and verified influence; exact equation-level paper parity remains an audit item.",
+      "assessment": "The strict Bayesian formula is isolated, but its means, standard deviations, thresholds, and printed exponent-sign ambiguity remain unresolved.",
       "name": "Agent belief modeling",
-      "status": "partial"
+      "status": "blocked"
     },
     {
-      "assessment": "Chronological, popularity-based, belief-based, and random objectives are implemented and compared under calibrated case-study parameters.",
+      "assessment": "Four objectives are isolated and same-world comparable; popularity remains blocked until the paper's score combination is confirmed.",
       "name": "Newsfeed curation algorithms",
-      "status": "complete"
+      "status": "mechanism_pass"
     }
   ],
   "fakenewsnet_audit": [
@@ -12672,7 +12672,89 @@
       "tweet_id_count": 418164
     }
   ],
+  "paper2022": {
+    "profile": "paper_literal",
+    "workflow": "published_parameter_replay",
+    "legacy_profile_status": "exploratory_not_replicated",
+    "gates": [
+      {
+        "id": "mechanism",
+        "name": "State/event mechanism",
+        "status": "mechanism_pass",
+        "passing_statuses": [
+          "mechanism_pass"
+        ],
+        "evidence": "tests/test_paper2022_model.py"
+      },
+      {
+        "id": "execution",
+        "name": "Strict execution eligibility",
+        "status": "blocked",
+        "passing_statuses": [
+          "mechanism_pass"
+        ],
+        "evidence": "configs/paper2022_strict.json"
+      },
+      {
+        "id": "direction",
+        "name": "Paper-effect direction",
+        "status": "blocked",
+        "passing_statuses": [
+          "direction_pass",
+          "magnitude_compatible"
+        ],
+        "evidence": "Requires an eligible five-run result"
+      },
+      {
+        "id": "magnitude",
+        "name": "Paper-effect magnitude",
+        "status": "blocked",
+        "passing_statuses": [
+          "magnitude_compatible"
+        ],
+        "evidence": "Requires paired bootstrap intervals from an eligible five-run result"
+      },
+      {
+        "id": "empirical",
+        "name": "Empirical validation",
+        "status": "blocked",
+        "passing_statuses": [
+          "empirical_validation_pass"
+        ],
+        "evidence": "Case follower metadata is absent locally"
+      }
+    ],
+    "blockers": [
+      "probability_distribution_family",
+      "probability_sampling_cadence",
+      "p_reshare_standard_deviation",
+      "p_reject_standard_deviation",
+      "p_online_standard_deviation",
+      "bayesian_true_distribution_mean",
+      "bayesian_true_distribution_standard_deviation",
+      "bayesian_agent_distribution_mean_rule",
+      "bayesian_agent_distribution_standard_deviation",
+      "bayesian_exponent_sign_interpretation",
+      "initial_belief_distribution",
+      "initial_state_assignment",
+      "initial_story_post_rule",
+      "online_post_and_read_rule",
+      "state_transition_thresholds",
+      "verified_user_proportion",
+      "verified_user_reshare_effect",
+      "popularity_score_combination",
+      "barabasi_albert_construction",
+      "scheduler_order",
+      "tweet_visibility_window",
+      "random_seeds",
+      "helric_initially_infected",
+      "helric_timesteps",
+      "observed_mean_follower_metadata"
+    ]
+  },
   "phase6": {
+    "claim_eligibility": "exploratory_not_replicated",
+    "profile": "legacy_phase6",
     "cascade_snapshots": {
       "false_helric_fredou": {
         "case_name": "false_helric_fredou",
@@ -14545,9 +14627,9 @@
       }
     },
     "known_limitations": [
-      "Exact paper table targets for Tables 3, 4, and 5 still need transcription.",
-      "Observed follower-network edges are unavailable in the local ACL2017 files.",
-      "Bayesian update is a paper-aligned approximation pending exact equation-level audit."
+      "Phase 6 is exploratory and does not implement the paper state machine.",
+      "Twenty-four of 27 intervention outcomes diverge from Tables 4, 5, and 7.",
+      "Its Bayesian, probability-spread, verified-user, history, and popularity settings are unsupported assumptions."
     ],
     "model_fidelity": {
       "background_post_probability": 0.02,
@@ -23709,10 +23791,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_online",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.10714111,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.03669678,
@@ -23721,10 +23803,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_reshare",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.03669678,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.01459229,
@@ -23733,10 +23815,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_reject",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.01459229,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.06335449,
@@ -23745,10 +23827,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_online",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.06335449,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.0770166,
@@ -23757,10 +23839,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_reshare",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.0770166,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.06335449,
@@ -23769,10 +23851,10 @@
         "feed_algorithm": "chronological",
         "metric": "p_reject",
         "note": "Paper-reported calibrated probability transcribed into Phase 4 config.",
-        "paper_table": "B.1/B.2",
+        "paper_table": "3",
         "relative_delta": 0.0,
         "target_value": 0.06335449,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.1000195,
@@ -23780,11 +23862,11 @@
         "delta": 0.0,
         "feed_algorithm": "chronological",
         "metric": "p_online",
-        "note": "Paper-reported calibrated probability from the replication planning notes.",
-        "paper_table": "B.1/B.2",
+        "note": "Paper-reported appendix-confirmation probability from Table 6.",
+        "paper_table": "6",
         "relative_delta": 0.0,
         "target_value": 0.1000195,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.02094727,
@@ -23792,11 +23874,11 @@
         "delta": 0.0,
         "feed_algorithm": "chronological",
         "metric": "p_reshare",
-        "note": "Paper-reported calibrated probability from the replication planning notes.",
-        "paper_table": "B.1/B.2",
+        "note": "Paper-reported appendix-confirmation probability from Table 6.",
+        "paper_table": "6",
         "relative_delta": 0.0,
         "target_value": 0.02094727,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": 0.00696533,
@@ -23804,11 +23886,11 @@
         "delta": 0.0,
         "feed_algorithm": "chronological",
         "metric": "p_reject",
-        "note": "Paper-reported calibrated probability from the replication planning notes.",
-        "paper_table": "B.1/B.2",
+        "note": "Paper-reported appendix-confirmation probability from Table 6.",
+        "paper_table": "6",
         "relative_delta": 0.0,
         "target_value": 0.00696533,
-        "verdict": "matched"
+        "verdict": "configured_from_paper"
       },
       {
         "actual_value": -0.3274818401937046,
@@ -24032,8 +24114,8 @@
         "delta": -1.496509433962264,
         "feed_algorithm": "popularity",
         "metric": "change_phi_avg",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": -1.2166743365546862,
         "target_value": 1.23,
         "verdict": "diverged"
@@ -24044,8 +24126,8 @@
         "delta": -0.09090909090909088,
         "feed_algorithm": "popularity",
         "metric": "change_phi_max",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": 0.0,
         "target_value": 0.0,
         "verdict": "diverged"
@@ -24056,8 +24138,8 @@
         "delta": -0.3187725638277315,
         "feed_algorithm": "popularity",
         "metric": "change_belief_purity",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": -1.0282985929926822,
         "target_value": 0.31,
         "verdict": "diverged"
@@ -24068,8 +24150,8 @@
         "delta": -0.4905188679245283,
         "feed_algorithm": "belief",
         "metric": "change_phi_avg",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": -0.9433055152394775,
         "target_value": 0.52,
         "verdict": "diverged"
@@ -24080,8 +24162,8 @@
         "delta": -0.030303030303030252,
         "feed_algorithm": "belief",
         "metric": "change_phi_max",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": 0.0,
         "target_value": 0.0,
         "verdict": "matched"
@@ -24092,8 +24174,8 @@
         "delta": -0.5364185790903986,
         "feed_algorithm": "belief",
         "metric": "change_belief_purity",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": -0.5706580628621262,
         "target_value": 0.94,
         "verdict": "diverged"
@@ -24104,8 +24186,8 @@
         "delta": 0.27787735849056605,
         "feed_algorithm": "random",
         "metric": "change_phi_avg",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": 0.6462264150943396,
         "target_value": -0.43,
         "verdict": "diverged"
@@ -24116,8 +24198,8 @@
         "delta": 0.030303030303030384,
         "feed_algorithm": "random",
         "metric": "change_phi_max",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": 0.0,
         "target_value": 0.0,
         "verdict": "matched"
@@ -24128,8 +24210,8 @@
         "delta": -0.48560222333202296,
         "feed_algorithm": "random",
         "metric": "change_belief_purity",
-        "note": "Table B.2 additional false case-study relative change.",
-        "paper_table": "B.2",
+        "note": "Table 7 appendix-confirmation relative change.",
+        "paper_table": "7",
         "relative_delta": -1.0331962198553681,
         "target_value": 0.47,
         "verdict": "diverged"
@@ -24138,46 +24220,46 @@
   },
   "phases": [
     {
-      "description": "Parsed paper-relevant ACL2017 cases and ran dependency-light synthetic counterfactual feed simulations.",
+      "description": "Exploratory scaffold: parsed paper-relevant ACL2017 cases and ran dependency-light synthetic counterfactual feed simulations.",
       "evidence": "outputs/phase1_acl2017/simulations/metrics_summary.json",
       "name": "Phase 1: Data-assisted MVP",
-      "status": "complete"
+      "status": "exploratory"
     },
     {
-      "description": "Reconstructed observed event tables and hourly Phi targets from ACL2017 propagation trees.",
+      "description": "Exploratory scaffold: reconstructed event tables with a fixed denominator that is ineligible for strict empirical validation.",
       "evidence": "outputs/phase2_observed_cascades/observed_phi_summary.json",
       "name": "Phase 2: Observed cascades",
-      "status": "complete"
+      "status": "exploratory"
     },
     {
-      "description": "Added explicit simulated event traces, state counts, scalar belief updates, source-post lineage, and popularity feedback.",
+      "description": "Exploratory scaffold: added traces and heuristic state, belief, lineage, and popularity mechanics that differ from the paper.",
       "evidence": "outputs/phase3_model_fidelity/simulations/metrics_summary.json",
       "name": "Phase 3: Model fidelity upgrade",
-      "status": "complete"
+      "status": "exploratory"
     },
     {
-      "description": "Fit chronological simulations to observed Phi targets with a small probability grid and reported RMSE/NRMSE.",
+      "description": "Exploratory scaffold: used a small deterministic grid, not the paper-style independent recalibration workflow.",
       "evidence": "outputs/phase4_calibration_validation/best_calibration_summary.json",
       "name": "Phase 4: Calibration and validation",
-      "status": "complete"
+      "status": "exploratory"
     },
     {
-      "description": "Ran calibrated chronological, popularity, belief, and random feed comparisons for the paper case studies.",
+      "description": "Exploratory scaffold: ran four-feed comparisons without paper-state-machine or same-world fidelity.",
       "evidence": "outputs/phase5_case_study_counterfactuals/paper_table_rows.json",
       "name": "Phase 5: Calibrated feed comparison",
-      "status": "complete"
+      "status": "exploratory"
     },
     {
-      "description": "Added paper-probability repair runs, Barabasi-Albert network snapshots, observed cascade snapshots, and target-verdict tracking.",
+      "description": "Legacy exploratory profile: 24 of 27 intervention outcomes diverge and unsupported defaults prevent a replication claim.",
       "evidence": "outputs/phase6_replication_fidelity_repair/replication_verdicts.json",
       "name": "Phase 6: Paper-style outputs",
-      "status": "complete"
+      "status": "exploratory"
     }
   ],
   "project": {
     "name": "Social Feed ABM Replication",
-    "status": "Phase 6 complete; table transcription still needed",
-    "updated": "2026-06-08"
+    "status": "paper_literal blocked: unresolved model evidence",
+    "updated": "2026-12-10"
   },
   "provenance": {
     "inputs": [
@@ -24210,6 +24292,31 @@
         "name": "Phase 5 config",
         "path": "configs/phase5_case_study_counterfactuals.json",
         "role": "Calibrated case-study counterfactual settings"
+      },
+      {
+        "name": "Legacy Phase 6 config",
+        "path": "configs/phase6_replication_fidelity_repair.json",
+        "role": "Explicit legacy_phase6 exploratory assumptions; not claim-eligible"
+      },
+      {
+        "name": "Paper-2022 fidelity ledger",
+        "path": "experiments/paper2022/fidelity_ledger.json",
+        "role": "Equation, transition, parameter, data, metric, target, implementation, and test provenance"
+      },
+      {
+        "name": "Strict paper profile",
+        "path": "configs/paper2022_strict.json",
+        "role": "Fail-closed paper_literal configuration and evidence blockers"
+      },
+      {
+        "name": "Best-reading profile",
+        "path": "configs/paper2022_best_reading.json",
+        "role": "Declared readings, Fig. 2 selection rule, robustness variants and exploratory blocks"
+      },
+      {
+        "name": "Best-reading evidence",
+        "path": "experiments/paper2022/best_reading_evidence.json",
+        "role": "Source, status and design history of each reading, and the digitised Fig. 2 markers"
       }
     ],
     "outputs": [
@@ -24244,9 +24351,19 @@
         "role": "Generated, ignored by Git"
       },
       {
+        "name": "Strict paper run record",
+        "path": "outputs/paper2022/",
+        "role": "Immutable blocker or eligible result manifests; generated and ignored by Git"
+      },
+      {
         "name": "Dashboard data snapshot",
         "path": "outputs/replication-dashboard/data/replication-data.json",
         "role": "Sanitized tracked summary for public progress dashboard"
+      },
+      {
+        "name": "Best-reading run",
+        "path": "outputs/paper2022_best_reading/20261210T041849568064Z_6771fd0617a5",
+        "role": "Selection, robustness, exploratory and Monte Carlo results; generated and ignored by Git"
       }
     ]
   },
@@ -24259,5 +24376,2080 @@
     "phase5_case_count": 3,
     "phase5_feed_condition_count": 12,
     "phase5_simulation_run_count": 60
+  },
+  "paper2022_best_reading": {
+    "profile": "paper_best_reading",
+    "claim": "best-reading comparison with the published tables; not a literal or author-confirmed replication",
+    "claim_eligibility": {
+      "author_confirmed": false,
+      "best_reading": true,
+      "literal_replication": false,
+      "note": "Readings and their evidence status are listed in the evidence file; Tables 4, 5 and 7 were not used for selection."
+    },
+    "source": {
+      "run_directory": "outputs/paper2022_best_reading/20261210T041849568064Z_6771fd0617a5",
+      "run_label": "full",
+      "config_path": "configs/paper2022_best_reading.json",
+      "config_sha256": "6771fd0617a5d248c16d524b2824b842f880a5af9a875a1155fdabd303cf7fa1",
+      "evidence_path": "experiments/paper2022/best_reading_evidence.json",
+      "evidence_sha256": "2c509637b54c13c042c1e77ca86294bdfdcf77a7b5a7b5d356870de37e3d5417",
+      "results_note": "experiments/paper2022/BEST_READING_RESULTS.md",
+      "seed": 3546915,
+      "seed_scheme": "world seed = first 8 bytes of sha256('<seed>:<case>:<run_index>:world'); dynamics seed = sha256('<seed>:<case>:<run_index>:<feed>:dynamics'); every reading uses the same base seed (common random numbers)",
+      "started_utc": "2026-12-10T04:18:49.568447+00:00",
+      "finished_utc": "2026-12-10T04:21:59.724726+00:00",
+      "git_sha": "b256452068c9971415c8bb3e0cd04d30663493e1",
+      "git_dirty": true,
+      "simulation": {
+        "n_agents": 1000,
+        "n_followers": 100,
+        "n_sims": 5,
+        "posts_seen_mean": 40,
+        "posts_seen_sd": 20
+      }
+    },
+    "figure_2": {
+      "case": "false_tupac_hiding",
+      "ratio_band": [
+        0.5,
+        2.0
+      ],
+      "x_offset": 1,
+      "note": "Fig. 2 plots simulated step k at x = k + 1. The test compares mean Phi at the marker steps and leaves out the seed step (x = 1).",
+      "paper_markers": [
+        [
+          1,
+          0.7
+        ],
+        [
+          2,
+          0.3
+        ],
+        [
+          3,
+          0.1
+        ],
+        [
+          5,
+          0.0
+        ],
+        [
+          6,
+          0.0
+        ],
+        [
+          7,
+          0.1
+        ],
+        [
+          8,
+          0.1
+        ],
+        [
+          9,
+          0.1
+        ],
+        [
+          12,
+          0.0
+        ],
+        [
+          13,
+          0.4
+        ],
+        [
+          14,
+          0.1
+        ],
+        [
+          15,
+          0.0
+        ],
+        [
+          16,
+          0.1
+        ],
+        [
+          17,
+          0.0
+        ],
+        [
+          18,
+          0.0
+        ],
+        [
+          20,
+          0.2
+        ],
+        [
+          21,
+          0.1
+        ],
+        [
+          22,
+          0.0
+        ],
+        [
+          23,
+          0.3
+        ],
+        [
+          24,
+          0.0
+        ],
+        [
+          25,
+          0.2
+        ],
+        [
+          26,
+          0.0
+        ],
+        [
+          32,
+          0.0
+        ],
+        [
+          49,
+          0.1
+        ],
+        [
+          50,
+          0.1
+        ],
+        [
+          60,
+          0.0
+        ],
+        [
+          70,
+          0.1
+        ],
+        [
+          71,
+          0.0
+        ],
+        [
+          72,
+          0.1
+        ],
+        [
+          73,
+          0.1
+        ],
+        [
+          74,
+          0.0
+        ]
+      ],
+      "series": [
+        {
+          "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_view",
+          "kind": "selected",
+          "label": "per view, directed follow, neighbour's latest post",
+          "n_runs": 5,
+          "mean_phi": [
+            0.7,
+            0.24,
+            0.08,
+            0.04,
+            0.06,
+            0.08,
+            0.14,
+            0.1,
+            0.1,
+            0.08,
+            0.14,
+            0.12,
+            0.18,
+            0.06,
+            0.14,
+            0.06,
+            0.06,
+            0.04,
+            0.14,
+            0.04,
+            0.1,
+            0.08,
+            0.18,
+            0.12,
+            0.16,
+            0.1,
+            0.12,
+            0.12,
+            0.04,
+            0.18,
+            0.18,
+            0.04,
+            0.12,
+            0.12,
+            0.16,
+            0.24,
+            0.1,
+            0.06,
+            0.1,
+            0.12,
+            0.14,
+            0.1,
+            0.08,
+            0.04,
+            0.18,
+            0.16,
+            0.1,
+            0.1,
+            0.08,
+            0.16,
+            0.18,
+            0.08,
+            0.04,
+            0.1,
+            0.22,
+            0.02,
+            0.06,
+            0.14,
+            0.12,
+            0.14,
+            0.08,
+            0.14,
+            0.14,
+            0.16,
+            0.12,
+            0.22,
+            0.1,
+            0.1,
+            0.1,
+            0.02,
+            0.12,
+            0.12,
+            0.22,
+            0.08,
+            0.1,
+            0.1,
+            0.18,
+            0.08,
+            0.06,
+            0.1
+          ]
+        },
+        {
+          "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_item",
+          "kind": "without_exploratory_rule",
+          "label": "per item, directed follow, neighbour's latest post",
+          "n_runs": 5,
+          "mean_phi": [
+            0.7,
+            0.36,
+            0.3,
+            0.52,
+            0.54,
+            0.58,
+            0.72,
+            0.58,
+            0.7,
+            0.48,
+            0.72,
+            0.82,
+            0.88,
+            1.12,
+            1.18,
+            1.02,
+            1.32,
+            1.44,
+            1.22,
+            1.46,
+            1.72,
+            1.56,
+            1.52,
+            1.62,
+            2.04,
+            2.52,
+            2.34,
+            2.36,
+            2.52,
+            3.38,
+            2.94,
+            3.34,
+            3.5,
+            3.68,
+            3.38,
+            4.06,
+            3.94,
+            4.34,
+            4.9,
+            4.92,
+            4.62,
+            4.62,
+            4.64,
+            5.32,
+            5.14,
+            5.32,
+            5.66,
+            5.44,
+            4.82,
+            5.58,
+            6.1,
+            5.24,
+            6.58,
+            5.76,
+            5.48,
+            6.1,
+            6.82,
+            5.92,
+            6.02,
+            6.04,
+            6.2,
+            5.58,
+            5.78,
+            6.14,
+            5.32,
+            6.5,
+            6.72,
+            5.96,
+            6.54,
+            7.44,
+            6.42,
+            6.62,
+            6.22,
+            6.74,
+            6.58,
+            7.02,
+            6.56,
+            6.52,
+            6.14,
+            7.16
+          ]
+        },
+        {
+          "variant_id": "deny_on_exposure__feed_unit-neighbour_latest_post__network-directed_follow",
+          "kind": "exploratory_pick",
+          "label": "per item, directed follow, neighbour's latest post, deny on exposure",
+          "n_runs": 5,
+          "mean_phi": [
+            0.7,
+            0.26,
+            0.36,
+            0.18,
+            0.24,
+            0.24,
+            0.32,
+            0.38,
+            0.2,
+            0.3,
+            0.28,
+            0.32,
+            0.24,
+            0.38,
+            0.28,
+            0.32,
+            0.24,
+            0.3,
+            0.28,
+            0.42,
+            0.3,
+            0.24,
+            0.2,
+            0.28,
+            0.34,
+            0.32,
+            0.28,
+            0.18,
+            0.28,
+            0.28,
+            0.34,
+            0.26,
+            0.18,
+            0.36,
+            0.34,
+            0.4,
+            0.26,
+            0.28,
+            0.18,
+            0.36,
+            0.36,
+            0.44,
+            0.26,
+            0.3,
+            0.24,
+            0.3,
+            0.2,
+            0.2,
+            0.16,
+            0.32,
+            0.34,
+            0.28,
+            0.42,
+            0.32,
+            0.18,
+            0.46,
+            0.4,
+            0.26,
+            0.34,
+            0.22,
+            0.28,
+            0.34,
+            0.46,
+            0.38,
+            0.32,
+            0.18,
+            0.36,
+            0.22,
+            0.22,
+            0.22,
+            0.22,
+            0.28,
+            0.26,
+            0.3,
+            0.2,
+            0.36,
+            0.36,
+            0.34,
+            0.24,
+            0.3
+          ]
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": 1,
+        "id": "mechanism_grid",
+        "title": "Mechanism grid",
+        "status": "declared before any run",
+        "rule": "For each grid reading, compare the mean chronological Phi series over runs with the paper's Fig. 2 simulated markers at the 30 non-seed marker steps. A reading is consistent when the ratio of mean Phi (simulated / paper) lies within ratio_band. The selected reading is the consistent reading with the lowest RMSE against the markers; if none is consistent, the lowest-RMSE reading is reported and flagged.",
+        "declared_primary": "grid__feed_unit-neighbour_latest_post__network-undirected__reshare_unit-per_item",
+        "pick": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_view",
+        "any_consistent": true,
+        "candidates": [
+          {
+            "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_item",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "directed_follow",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per item, directed follow, neighbour's latest post",
+            "ratio": 29.7,
+            "simulated_mean_phi": 2.574,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 3.418427,
+            "consistent": false,
+            "rmse_vs_observed": 3.380419,
+            "nrmse_vs_observed": 0.411683,
+            "final_believers": 517.6,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_view",
+            "role": "grid (selected)",
+            "readings": {
+              "reshare_unit": "per_view",
+              "network": "directed_follow",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per view, directed follow, neighbour's latest post",
+            "ratio": 1.238462,
+            "simulated_mean_phi": 0.107333,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.090554,
+            "consistent": true,
+            "rmse_vs_observed": 0.199604,
+            "nrmse_vs_observed": 0.285149,
+            "final_believers": 9.8,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-neighbour_latest_post__network-undirected__reshare_unit-per_item",
+            "role": "grid (declared primary)",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "undirected",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per item, undirected, neighbour's latest post",
+            "ratio": 61.584615,
+            "simulated_mean_phi": 5.337333,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 6.288905,
+            "consistent": false,
+            "rmse_vs_observed": 6.216523,
+            "nrmse_vs_observed": 0.518104,
+            "final_believers": 801.6,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-neighbour_latest_post__network-undirected__reshare_unit-per_view",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_view",
+              "network": "undirected",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per view, undirected, neighbour's latest post",
+            "ratio": 1.592308,
+            "simulated_mean_phi": 0.138,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.122038,
+            "consistent": true,
+            "rmse_vs_observed": 0.21686,
+            "nrmse_vs_observed": 0.309799,
+            "final_believers": 11.8,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-post__network-directed_follow__reshare_unit-per_item",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "directed_follow",
+              "feed_unit": "post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per item, directed follow, all followee posts",
+            "ratio": 22.830769,
+            "simulated_mean_phi": 1.978667,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 2.464089,
+            "consistent": false,
+            "rmse_vs_observed": 2.469906,
+            "nrmse_vs_observed": 0.413191,
+            "final_believers": 375.6,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-post__network-directed_follow__reshare_unit-per_view",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_view",
+              "network": "directed_follow",
+              "feed_unit": "post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per view, directed follow, all followee posts",
+            "ratio": 1.3,
+            "simulated_mean_phi": 0.112667,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.103473,
+            "consistent": true,
+            "rmse_vs_observed": 0.203405,
+            "nrmse_vs_observed": 0.290578,
+            "final_believers": 8.4,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-post__network-undirected__reshare_unit-per_item",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "undirected",
+              "feed_unit": "post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per item, undirected, all followee posts",
+            "ratio": 53.484615,
+            "simulated_mean_phi": 4.635333,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 5.663595,
+            "consistent": false,
+            "rmse_vs_observed": 5.607537,
+            "nrmse_vs_observed": 0.477525,
+            "final_believers": 788.8,
+            "final_deniers": 0
+          },
+          {
+            "variant_id": "grid__feed_unit-post__network-undirected__reshare_unit-per_view",
+            "role": "grid",
+            "readings": {
+              "reshare_unit": "per_view",
+              "network": "undirected",
+              "feed_unit": "post",
+              "exposure_rule": "retweet_only"
+            },
+            "label": "per view, undirected, all followee posts",
+            "ratio": 0.976923,
+            "simulated_mean_phi": 0.084667,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.112368,
+            "consistent": true,
+            "rmse_vs_observed": 0.188061,
+            "nrmse_vs_observed": 0.268658,
+            "final_believers": 9.8,
+            "final_deniers": 0
+          }
+        ]
+      },
+      {
+        "stage": 3,
+        "id": "deny_on_exposure",
+        "title": "Exploratory: deny on exposure",
+        "status": "Exploratory. Declared after the predecessor paper [17] was read and before any run with this rule.",
+        "declared": "2026-12-10",
+        "rationale": "Section 3.1 (p.6) defines deny as agents who have seen and not believed the story, but no declared reading lets an agent enter deny. [17] has a transition from exposure to deny, with a small probability of its own. This block tests whether ending unshared story views in deny makes the Fig. 1 per-item rule consistent with Fig. 2.",
+        "rule": "Apply the stage-1 Fig. 2 test and ratio band to these four readings only. The consistent reading with the lowest RMSE against the markers is the exploratory pick; if none is consistent, the lowest-RMSE reading is reported, flagged and still used. The pick gets the stage-2 robustness variants and the 50-run check. The stage-1 selection is not revisited. Tables 4, 5 and 7 are reported but not used to choose.",
+        "expectation": "Each susceptible agent makes at most one decision on the story, so about the seed count plus mean P_reshare x N_agents agents can ever believe: about 44 for Tupac, 82 for Bieber and 27 for Helric. Spread should fall far below the per-item grid readings. Whether it reaches the Fig. 2 band was not predicted.",
+        "base_overrides": {
+          "exposure_rule": "deny_unshared_story",
+          "reshare_unit": "per_item"
+        },
+        "pick": "deny_on_exposure__feed_unit-neighbour_latest_post__network-directed_follow",
+        "any_consistent": false,
+        "candidates": [
+          {
+            "variant_id": "deny_on_exposure__feed_unit-neighbour_latest_post__network-directed_follow",
+            "role": "exploratory (deny_on_exposure) (exploratory pick)",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "directed_follow",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "deny_unshared_story"
+            },
+            "label": "per item, directed follow, neighbour's latest post, deny on exposure",
+            "ratio": 3.238462,
+            "simulated_mean_phi": 0.280667,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.226363,
+            "consistent": false,
+            "rmse_vs_observed": 0.301407,
+            "nrmse_vs_observed": 0.385757,
+            "final_believers": 26.4,
+            "final_deniers": 654.2
+          },
+          {
+            "variant_id": "deny_on_exposure__feed_unit-neighbour_latest_post__network-undirected",
+            "role": "exploratory (deny_on_exposure)",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "undirected",
+              "feed_unit": "neighbour_latest_post",
+              "exposure_rule": "deny_unshared_story"
+            },
+            "label": "per item, undirected, neighbour's latest post, deny on exposure",
+            "ratio": 4.707692,
+            "simulated_mean_phi": 0.408,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.348712,
+            "consistent": false,
+            "rmse_vs_observed": 0.411949,
+            "nrmse_vs_observed": 0.450155,
+            "final_believers": 38,
+            "final_deniers": 852
+          },
+          {
+            "variant_id": "deny_on_exposure__feed_unit-post__network-directed_follow",
+            "role": "exploratory (deny_on_exposure)",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "directed_follow",
+              "feed_unit": "post",
+              "exposure_rule": "deny_unshared_story"
+            },
+            "label": "per item, directed follow, all followee posts, deny on exposure",
+            "ratio": 3.369231,
+            "simulated_mean_phi": 0.292,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.246522,
+            "consistent": false,
+            "rmse_vs_observed": 0.310828,
+            "nrmse_vs_observed": 0.400524,
+            "final_believers": 28.4,
+            "final_deniers": 620.4
+          },
+          {
+            "variant_id": "deny_on_exposure__feed_unit-post__network-undirected",
+            "role": "exploratory (deny_on_exposure)",
+            "readings": {
+              "reshare_unit": "per_item",
+              "network": "undirected",
+              "feed_unit": "post",
+              "exposure_rule": "deny_unshared_story"
+            },
+            "label": "per item, undirected, all followee posts, deny on exposure",
+            "ratio": 3.676923,
+            "simulated_mean_phi": 0.318667,
+            "paper_mean_phi": 0.086667,
+            "rmse_vs_paper_markers": 0.273301,
+            "consistent": false,
+            "rmse_vs_observed": 0.354859,
+            "nrmse_vs_observed": 0.418652,
+            "final_believers": 32.8,
+            "final_deniers": 799
+          }
+        ]
+      }
+    ],
+    "scorecards": [
+      {
+        "variant_id": "grid__feed_unit-neighbour_latest_post__network-undirected__reshare_unit-per_item",
+        "stage": 1,
+        "role": "grid (declared primary)",
+        "n_sims": 5,
+        "direction_matches": 5,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-neighbour_latest_post__network-undirected__reshare_unit-per_view",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 10,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_item",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 6,
+        "magnitude_matches": 5,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-neighbour_latest_post__network-directed_follow__reshare_unit-per_view",
+        "stage": 1,
+        "role": "grid (selected)",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-post__network-undirected__reshare_unit-per_item",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 6,
+        "magnitude_matches": 5,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-post__network-undirected__reshare_unit-per_view",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 12,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-post__network-directed_follow__reshare_unit-per_item",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 5,
+        "magnitude_matches": 4,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "grid__feed_unit-post__network-directed_follow__reshare_unit-per_view",
+        "stage": 1,
+        "role": "grid",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "lexicographic_popularity",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 10,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "cumulative_retweets",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "homogeneous_probabilities",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 8,
+        "magnitude_matches": 6,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "wide_probabilities",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 8,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "verified_users_on",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "narrow_agent_belief",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 8,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "literal_positive_exponent",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "strict_scale_reading",
+        "stage": 2,
+        "role": "robustness of selected",
+        "n_sims": 5,
+        "direction_matches": 8,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "monte_carlo_50_runs",
+        "stage": 2,
+        "role": "Monte Carlo check of selected",
+        "n_sims": 50,
+        "direction_matches": 11,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__feed_unit-neighbour_latest_post__network-undirected",
+        "stage": 3,
+        "role": "exploratory (deny_on_exposure)",
+        "n_sims": 5,
+        "direction_matches": 10,
+        "magnitude_matches": 9,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__feed_unit-neighbour_latest_post__network-directed_follow",
+        "stage": 3,
+        "role": "exploratory (deny_on_exposure) (exploratory pick)",
+        "n_sims": 5,
+        "direction_matches": 11,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 2,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__feed_unit-post__network-undirected",
+        "stage": 3,
+        "role": "exploratory (deny_on_exposure)",
+        "n_sims": 5,
+        "direction_matches": 6,
+        "magnitude_matches": 4,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__feed_unit-post__network-directed_follow",
+        "stage": 3,
+        "role": "exploratory (deny_on_exposure)",
+        "n_sims": 5,
+        "direction_matches": 9,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__lexicographic_popularity",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 11,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__cumulative_retweets",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 11,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__homogeneous_probabilities",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 10,
+        "magnitude_matches": 5,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__wide_probabilities",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 11,
+        "magnitude_matches": 6,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__verified_users_on",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 11,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__narrow_agent_belief",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 12,
+        "magnitude_matches": 6,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 2,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__literal_positive_exponent",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 12,
+        "magnitude_matches": 8,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 1,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__strict_scale_reading",
+        "stage": 3,
+        "role": "robustness of exploratory pick",
+        "n_sims": 5,
+        "direction_matches": 8,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 1,
+        "phi_avg_top_feed_matches": 1,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 0,
+        "scored_cells": 24
+      },
+      {
+        "variant_id": "deny_on_exposure__monte_carlo_50_runs",
+        "stage": 3,
+        "role": "Monte Carlo check of exploratory pick",
+        "n_sims": 50,
+        "direction_matches": 8,
+        "magnitude_matches": 7,
+        "phi_avg_order_cases": 3,
+        "phi_avg_order_matches": 0,
+        "phi_avg_top_feed_matches": 0,
+        "purity_extremes_cases": 2,
+        "purity_extremes_matches": 2,
+        "scored_cells": 24
+      }
+    ],
+    "effects": [
+      {
+        "variant_id": "monte_carlo_50_runs",
+        "stage": 2,
+        "role": "Monte Carlo check of selected",
+        "n_sims": 50,
+        "label": "per view, directed follow, neighbour's latest post",
+        "scorecard": {
+          "direction_matches": 11,
+          "magnitude_matches": 7,
+          "phi_avg_order_cases": 3,
+          "phi_avg_order_matches": 0,
+          "phi_avg_top_feed_matches": 1,
+          "purity_extremes_cases": 2,
+          "purity_extremes_matches": 0,
+          "scored_cells": 24
+        },
+        "ordering": {
+          "false_helric_fredou": {
+            "phi_avg_order_actual": [
+              "popularity",
+              "belief",
+              "random",
+              "chronological"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": true
+          },
+          "false_tupac_hiding": {
+            "phi_avg_order_actual": [
+              "belief",
+              "chronological",
+              "popularity",
+              "random"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": false,
+            "purity_extremes_match": false,
+            "purity_order_actual": [
+              "belief",
+              "random",
+              "popularity",
+              "chronological"
+            ],
+            "purity_order_paper": [
+              "belief",
+              "chronological",
+              "random",
+              "popularity"
+            ]
+          },
+          "nonrumor_justin_bieber_loving_himself": {
+            "phi_avg_order_actual": [
+              "random",
+              "popularity",
+              "belief",
+              "chronological"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": false,
+            "purity_extremes_match": false,
+            "purity_order_actual": [
+              "belief",
+              "popularity",
+              "random",
+              "chronological"
+            ],
+            "purity_order_paper": [
+              "belief",
+              "random",
+              "chronological",
+              "popularity"
+            ]
+          }
+        },
+        "rows": [
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 1.23,
+            "relative_change": 0.086082,
+            "bootstrap_95": [
+              -0.002779,
+              0.181044
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": 0.003322,
+            "bootstrap_95": [
+              0.0,
+              0.009901
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.31,
+            "relative_change": 0.001538,
+            "bootstrap_95": [
+              -0.0007,
+              0.003743
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 0.52,
+            "relative_change": 0.046497,
+            "bootstrap_95": [
+              -0.031808,
+              0.137345
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": -0.003322,
+            "bootstrap_95": [
+              -0.009901,
+              0.0
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.94,
+            "relative_change": 0.247437,
+            "bootstrap_95": [
+              0.244024,
+              0.251148
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.43,
+            "relative_change": 0.027961,
+            "bootstrap_95": [
+              -0.050786,
+              0.113399
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": -0.003322,
+            "bootstrap_95": [
+              -0.009901,
+              0.0
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.47,
+            "relative_change": 0.001433,
+            "bootstrap_95": [
+              0.000136,
+              0.002694
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 6.04,
+            "relative_change": -0.035828,
+            "bootstrap_95": [
+              -0.114797,
+              0.04977
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 1.11,
+            "relative_change": 0.002857,
+            "bootstrap_95": [
+              0.0,
+              0.008571
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.1,
+            "relative_change": 0.001885,
+            "bootstrap_95": [
+              -0.000431,
+              0.004385
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 1.42,
+            "relative_change": 0.056367,
+            "bootstrap_95": [
+              -0.038046,
+              0.150866
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.11,
+            "relative_change": 0.0,
+            "bootstrap_95": [
+              0.0,
+              0.0
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.32,
+            "relative_change": 0.252023,
+            "bootstrap_95": [
+              0.248195,
+              0.256446
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.04,
+            "relative_change": -0.073711,
+            "bootstrap_95": [
+              -0.144261,
+              0.004728
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": 0.0,
+            "bootstrap_95": [
+              0.0,
+              0.0
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.07,
+            "relative_change": 0.00268,
+            "bootstrap_95": [
+              0.000797,
+              0.004662
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 6.15,
+            "relative_change": 0.1675,
+            "bootstrap_95": [
+              0.04872,
+              0.314879
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 2.44,
+            "relative_change": 0.0,
+            "bootstrap_95": [
+              0.0,
+              0.0
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.35,
+            "relative_change": 0.001997,
+            "bootstrap_95": [
+              -0.001189,
+              0.005104
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 0.63,
+            "relative_change": 0.1525,
+            "bootstrap_95": [
+              0.005564,
+              0.313474
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.1,
+            "relative_change": 0.0,
+            "bootstrap_95": [
+              0.0,
+              0.0
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.58,
+            "relative_change": 0.171245,
+            "bootstrap_95": [
+              0.16759,
+              0.174841
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.37,
+            "relative_change": 0.215833,
+            "bootstrap_95": [
+              0.064543,
+              0.389739
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": -0.37,
+            "relative_change": 0.0,
+            "bootstrap_95": [
+              0.0,
+              0.0
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.01,
+            "relative_change": 8.8e-05,
+            "bootstrap_95": [
+              -0.002292,
+              0.002484
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          }
+        ]
+      },
+      {
+        "variant_id": "deny_on_exposure__monte_carlo_50_runs",
+        "stage": 3,
+        "role": "Monte Carlo check of exploratory pick",
+        "n_sims": 50,
+        "label": "per item, directed follow, neighbour's latest post, deny on exposure",
+        "scorecard": {
+          "direction_matches": 8,
+          "magnitude_matches": 7,
+          "phi_avg_order_cases": 3,
+          "phi_avg_order_matches": 0,
+          "phi_avg_top_feed_matches": 0,
+          "purity_extremes_cases": 2,
+          "purity_extremes_matches": 2,
+          "scored_cells": 24
+        },
+        "ordering": {
+          "false_helric_fredou": {
+            "phi_avg_order_actual": [
+              "random",
+              "popularity",
+              "belief",
+              "chronological"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": false
+          },
+          "false_tupac_hiding": {
+            "phi_avg_order_actual": [
+              "random",
+              "belief",
+              "chronological",
+              "popularity"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": false,
+            "purity_extremes_match": true,
+            "purity_order_actual": [
+              "belief",
+              "chronological",
+              "random",
+              "popularity"
+            ],
+            "purity_order_paper": [
+              "belief",
+              "chronological",
+              "random",
+              "popularity"
+            ]
+          },
+          "nonrumor_justin_bieber_loving_himself": {
+            "phi_avg_order_actual": [
+              "random",
+              "chronological",
+              "belief",
+              "popularity"
+            ],
+            "phi_avg_order_match": false,
+            "phi_avg_order_paper": [
+              "popularity",
+              "belief",
+              "chronological",
+              "random"
+            ],
+            "phi_avg_top_feed_match": false,
+            "purity_extremes_match": true,
+            "purity_order_actual": [
+              "belief",
+              "chronological",
+              "random",
+              "popularity"
+            ],
+            "purity_order_paper": [
+              "belief",
+              "random",
+              "chronological",
+              "popularity"
+            ]
+          }
+        },
+        "rows": [
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 1.23,
+            "relative_change": 0.015088,
+            "bootstrap_95": [
+              -0.072793,
+              0.115057
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": 0.00641,
+            "bootstrap_95": [
+              -0.028662,
+              0.046053
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.31,
+            "relative_change": -0.002724,
+            "bootstrap_95": [
+              -0.008187,
+              0.002521
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 0.52,
+            "relative_change": 0.012975,
+            "bootstrap_95": [
+              -0.091378,
+              0.134858
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": -0.016026,
+            "bootstrap_95": [
+              -0.04717,
+              0.016287
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.94,
+            "relative_change": 0.234221,
+            "bootstrap_95": [
+              0.225352,
+              0.242858
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.43,
+            "relative_change": 0.030175,
+            "bootstrap_95": [
+              -0.082758,
+              0.160941
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": -0.00641,
+            "bootstrap_95": [
+              -0.037618,
+              0.022876
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_helric_fredou",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.47,
+            "relative_change": -0.004797,
+            "bootstrap_95": [
+              -0.008913,
+              -0.000495
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": false
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 6.04,
+            "relative_change": -0.044194,
+            "bootstrap_95": [
+              -0.136268,
+              0.051511
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 1.11,
+            "relative_change": -0.036232,
+            "bootstrap_95": [
+              -0.092342,
+              0.019417
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.1,
+            "relative_change": -0.000735,
+            "bootstrap_95": [
+              -0.007454,
+              0.005524
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 1.42,
+            "relative_change": 0.017944,
+            "bootstrap_95": [
+              -0.081268,
+              0.116982
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.11,
+            "relative_change": 0.021739,
+            "bootstrap_95": [
+              -0.038991,
+              0.091811
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.32,
+            "relative_change": 0.199691,
+            "bootstrap_95": [
+              0.182412,
+              0.217102
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.04,
+            "relative_change": 0.040433,
+            "bootstrap_95": [
+              -0.06138,
+              0.155477
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": 0.0,
+            "relative_change": -0.014493,
+            "bootstrap_95": [
+              -0.07565,
+              0.047739
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          },
+          {
+            "case_name": "false_tupac_hiding",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.07,
+            "relative_change": -0.000304,
+            "bootstrap_95": [
+              -0.006583,
+              0.006335
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "phi_avg",
+            "paper_target": 6.15,
+            "relative_change": -0.0761,
+            "bootstrap_95": [
+              -0.154749,
+              0.006536
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "phi_max",
+            "paper_target": 2.44,
+            "relative_change": -0.017722,
+            "bootstrap_95": [
+              -0.105,
+              0.065274
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "popularity",
+            "metric": "belief_purity_avg",
+            "paper_target": -0.35,
+            "relative_change": -0.010853,
+            "bootstrap_95": [
+              -0.018008,
+              -0.003968
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "phi_avg",
+            "paper_target": 0.63,
+            "relative_change": -0.051173,
+            "bootstrap_95": [
+              -0.119841,
+              0.021709
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "phi_max",
+            "paper_target": 0.1,
+            "relative_change": -0.032911,
+            "bootstrap_95": [
+              -0.096535,
+              0.035264
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "belief",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.58,
+            "relative_change": 0.181828,
+            "bootstrap_95": [
+              0.173034,
+              0.191347
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "phi_avg",
+            "paper_target": -0.37,
+            "relative_change": 0.01173,
+            "bootstrap_95": [
+              -0.073021,
+              0.110823
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "phi_max",
+            "paper_target": -0.37,
+            "relative_change": 0.035443,
+            "bootstrap_95": [
+              -0.039312,
+              0.116279
+            ],
+            "direction_match": false,
+            "magnitude_within_factor_2": false,
+            "scored": true
+          },
+          {
+            "case_name": "nonrumor_justin_bieber_loving_himself",
+            "feed": "random",
+            "metric": "belief_purity_avg",
+            "paper_target": 0.01,
+            "relative_change": -0.001476,
+            "bootstrap_95": [
+              -0.007951,
+              0.004875
+            ],
+            "direction_match": true,
+            "magnitude_within_factor_2": true,
+            "scored": true
+          }
+        ]
+      }
+    ]
   }
 }
