@@ -24,6 +24,21 @@ An exploratory option, ``exposure_rule = "deny_unshared_story"``, moves a
 susceptible agent that views a story tweet without retweeting it to the deny
 state (Section 3.1's definition of deny); see the config's
 ``exploratory_readings`` block.
+
+Mechanism-estimation options (``paper2022.estimation``) cover details the
+paper does not report.  Their defaults reproduce the readings above exactly
+(no extra random draws are made at the defaults):
+
+* ``reshare_attention``: chance that a viewed item gets a reshare decision
+  under the per-item rule (1 = every item, as Fig. 1 draws it).
+* ``deny_probability``: chance that a considered, unshared story tweet moves
+  a susceptible agent to deny under ``deny_unshared_story``.
+* ``post_probability``: chance that an online agent posts its own tweet (the
+  posting probability Section 3.1 mentions but does not name).
+* ``feed_window``: posts older than this many timesteps leave the feed
+  (``None`` = every post stays visible).
+* ``story_posting``: ``every_online_step`` (believers tweet the story every
+  time they post) or ``once`` (an agent tweets the story at most once).
 """
 
 from __future__ import annotations
@@ -74,6 +89,7 @@ _READING_CHOICES = {
     "popularity_score": ("retweets_plus_followers", "retweets_then_followers"),
     "bayes_exponent": ("conventional_negative", "literal_positive"),
     "exposure_rule": ("retweet_only", "deny_unshared_story"),
+    "story_posting": ("every_online_step", "once"),
 }
 
 # Indexes into post-level post records: [time, is_story, retweets].
@@ -98,6 +114,11 @@ class Readings:
     bayes_agent_sd: float = UNIFORM_SD
     bayes_exponent: str = "conventional_negative"
     exposure_rule: str = "retweet_only"
+    reshare_attention: float = 1.0
+    deny_probability: float = 1.0
+    post_probability: float = 1.0
+    feed_window: Optional[int] = None
+    story_posting: str = "every_online_step"
 
     def __post_init__(self) -> None:
         for name, choices in _READING_CHOICES.items():
@@ -105,6 +126,20 @@ class Readings:
                 raise ValueError(
                     "%s must be one of %s" % (name, ", ".join(choices))
                 )
+        if not 0.0 < self.reshare_attention <= 1.0:
+            raise ValueError("reshare_attention must be within (0, 1]")
+        if self.reshare_attention < 1.0 and self.reshare_unit != "per_item":
+            raise ValueError("reshare_attention below 1 needs reshare_unit per_item")
+        if not 0.0 <= self.deny_probability <= 1.0:
+            raise ValueError("deny_probability must be within [0, 1]")
+        if not 0.0 < self.post_probability <= 1.0:
+            raise ValueError("post_probability must be within (0, 1]")
+        if self.feed_window is not None and (
+            isinstance(self.feed_window, bool)
+            or not isinstance(self.feed_window, int)
+            or self.feed_window < 1
+        ):
+            raise ValueError("feed_window must be None or an integer >= 1")
         if self.probability_sd_ratio < 0:
             raise ValueError("probability_sd_ratio must be non-negative")
         if not 0.0 <= self.verified_proportion <= 1.0:
@@ -407,6 +442,7 @@ class Agent:
         "last_post_retweets",
         "total_retweets",
         "posts",
+        "story_shared",
     )
 
     def __init__(
@@ -435,6 +471,7 @@ class Agent:
         self.last_post_retweets = 0
         self.total_retweets = 0
         self.posts = []  # type: List[List[Any]]
+        self.story_shared = False  # has tweeted the story (story_posting = once)
 
 
 @dataclass(frozen=True)
@@ -618,6 +655,8 @@ def simulate_feed(
             seed_posts += 1
     record(seed_posts, ())
 
+    post_probability = readings.post_probability
+    story_once = readings.story_posting == "once"
     order = list(range(len(agents)))
     for timestep in range(1, case.timesteps):
         rng.shuffle(order)
@@ -628,10 +667,15 @@ def simulate_feed(
             if rng.random() >= agent.p_online:
                 continue
             is_believer = agent.state == "believe"
-            # Figure 1: every online agent tweets; content follows its state.
-            _post(agent, timestep, is_believer, post_level)
+            # Figure 1: an online agent tweets (with post_probability, 1 by
+            # default); content follows its state.  Under story_posting =
+            # once, an agent that has tweeted the story posts ordinary tweets.
+            if post_probability >= 1.0 or rng.random() < post_probability:
+                posts_story = is_believer and not (story_once and agent.story_shared)
+                _post(agent, timestep, posts_story, post_level)
+                if posts_story:
+                    story += 1
             if is_believer:
-                story += 1
                 if rng.random() < agent.p_reject:
                     agent.state = "cured"
                 continue
@@ -641,7 +685,9 @@ def simulate_feed(
                 0,
                 int(round(rng.gauss(settings.posts_seen_mean, settings.posts_seen_sd))),
             )
-            items = _curate(agents, agent, feed, n_posts, readings, rng, post_level)
+            items = _curate(
+                agents, agent, feed, n_posts, readings, rng, post_level, timestep
+            )
             if not items:
                 continue
             story_retweets, item_purity = _view_feed(
@@ -680,6 +726,8 @@ def _view_feed(
     """
 
     deny_unshared = readings.exposure_rule == "deny_unshared_story"
+    deny_probability = readings.deny_probability
+    attention = readings.reshare_attention
     story = 0
     if readings.reshare_unit == "per_item":
         distance_sum = 0.0
@@ -688,12 +736,15 @@ def _view_feed(
             distance_sum += abs(agent.belief - author.belief)
             if deny_unshared and agent.state == "deny" and _is_story_item(author, post):
                 continue  # deniers never retweet the story
+            if attention < 1.0 and rng.random() >= attention:
+                continue  # scrolled past without a reshare decision
             if rng.random() < _reshare_probability(agent, author, readings):
                 story += _retweet(agent, author, post, timestep, readings, post_level)
             elif (
                 deny_unshared
                 and agent.state == "susceptible"
                 and _is_story_item(author, post)
+                and (deny_probability >= 1.0 or rng.random() < deny_probability)
             ):
                 agent.state = "deny"  # seen and not believed
     else:
@@ -709,6 +760,7 @@ def _view_feed(
             deny_unshared
             and agent.state == "susceptible"
             and any(_is_story_item(agents[viewed], viewed_post) for viewed, viewed_post in items)
+            and (deny_probability >= 1.0 or rng.random() < deny_probability)
         ):
             agent.state = "deny"  # saw the story and did not retweet it
     return story, 1.0 - distance_sum / len(items)
@@ -743,6 +795,8 @@ def _retweet(
         is_story = author.last_post_is_story
         author.last_post_retweets += 1
     author.total_retweets += 1
+    if is_story and readings.story_posting == "once" and agent.story_shared:
+        is_story = False  # the story was already tweeted once: an ordinary retweet
     _post(agent, timestep, is_story, post_level)
     agent.belief = bayesian_posterior(
         prior=agent.belief,
@@ -762,6 +816,8 @@ def _post(agent: Agent, timestep: int, is_story: bool, post_level: bool) -> None
     agent.last_post_time = timestep
     agent.last_post_is_story = is_story
     agent.last_post_retweets = 0
+    if is_story:
+        agent.story_shared = True
     if post_level:
         agent.posts.append([timestep, is_story, 0])
 
@@ -774,22 +830,40 @@ def _curate(
     readings: Readings,
     rng: random.Random,
     post_level: bool,
+    timestep: Optional[int] = None,
 ) -> List[Tuple[int, Optional[List[Any]]]]:
-    """Return up to ``n_posts`` (author_id, post) items for one feed view."""
+    """Return up to ``n_posts`` (author_id, post) items for one feed view.
+
+    With ``readings.feed_window`` set, only posts made within the last
+    ``feed_window`` timesteps (the current one included) are candidates.
+    """
 
     if n_posts <= 0:
         return []
+    window = readings.feed_window
+    if window is not None and timestep is None:
+        raise ValueError("feed_window needs the current timestep")
     if post_level:
-        pool = [
-            (author_id, post)
-            for author_id in viewer.neighbours
-            for post in agents[author_id].posts
-        ]  # type: List[Tuple[int, Optional[List[Any]]]]
+        if window is None:
+            pool = [
+                (author_id, post)
+                for author_id in viewer.neighbours
+                for post in agents[author_id].posts
+            ]  # type: List[Tuple[int, Optional[List[Any]]]]
+        else:
+            cutoff = timestep - window
+            pool = [
+                (author_id, post)
+                for author_id in viewer.neighbours
+                for post in agents[author_id].posts
+                if post[_TIME] > cutoff
+            ]
     else:
+        cutoff = -1 if window is None else max(-1, timestep - window)
         pool = [
             (author_id, None)
             for author_id in viewer.neighbours
-            if agents[author_id].last_post_time >= 0
+            if agents[author_id].last_post_time > cutoff
         ]
     if not pool:
         return []

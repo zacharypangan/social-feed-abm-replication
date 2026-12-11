@@ -117,6 +117,15 @@ Four explicitly labelled tracks are available:
   `experiments/paper2022/BEST_READING_RESULTS.md`. The dashboard's
   Replication Status tab shows the latest full run, copied in with
   `scripts/export_paper2022_best_reading_dashboard.py`.
+- `paper_best_reading_estimation`: simulation-based estimation of the
+  mechanism details the paper does not report (how many viewed tweets get a
+  reshare decision, entry into deny, the posting probability, feed
+  visibility, repeat story tweets), on the best-reading model with every
+  published value fixed. E1 calibrates them with ABC-SMC against Fig. 2 only;
+  E2 propagates that posterior to Tables 4, 5 and 7 (held out) with fresh
+  seeds; E3 is a separately labelled, target-conditioned search on Tables 4
+  and 5 with Table 7 held out; E4 re-runs the best points with more runs and
+  bootstrap intervals. See `experiments/paper2022/ESTIMATION_RESULTS.md`.
 
 Inputs transcribed from the paper are recorded as `configured_from_paper`, not
 as outcome matches. Eligible outcomes use only `blocked`, `mechanism_pass`,
@@ -142,6 +151,7 @@ python3 scripts/estimate_paper2022_proxy_parameters.py --config configs/paper202
 python3 scripts/evaluate_paper2022_proxy_holdout.py --config configs/paper2022_proxy.json --estimate /path/to/proxy_estimate.json --dataset /path/to/proxy_dataset.json
 python3 scripts/run_paper2022_proxy_sensitivity.py --config configs/paper2022_proxy.json --estimate /path/to/proxy_estimate.json
 python3 scripts/run_paper2022_best_reading.py --config configs/paper2022_best_reading.json
+python3 scripts/run_paper2022_estimation.py --config configs/paper2022_estimation.json
 ```
 
 The checked-in strict observed-data and replay commands currently return `2`
@@ -151,7 +161,7 @@ references ready observed artifacts for both main cases. Return code `0` is
 reserved for an evidence-eligible completed run and `1` indicates an execution
 error. The best-reading runner returns `0` after writing its labelled record
 and `1` on an execution error; it has no blocked state because every reading
-it uses is declared and sourced.
+it uses is declared and sourced. The estimation runner behaves the same way.
 
 ### Proxy-compatible estimation
 
