@@ -80,7 +80,9 @@ Use this file to give future Codex sessions high-signal project context.
   blocked). Strict observed preprocessing and independent recalibration use
   `scripts/prepare_paper2022_observed.py` and
   `scripts/run_paper2022_recalibration.py`; both also fail closed until their
-  documented evidence gates pass.
+  documented evidence gates pass. Mechanism estimation: `python3
+  scripts/run_paper2022_estimation.py --config configs/paper2022_estimation.json`
+  (over an hour on 10 cores; `--budget smoke` takes about 35 seconds).
 - Dashboard check: run `npm run check` from
   `outputs/replication-dashboard/`.
 
@@ -125,3 +127,8 @@ Use this file to give future Codex sessions high-signal project context.
   exploratory deny-on-exposure reading (stage 3) cuts the per-item overshoot
   from 23-62x to 3-5x Fig. 2's level but does not remove it, and still shows
   no popularity amplification.
+- Keep `paper_best_reading_estimation` results labelled by stage: E1 and E2
+  use only Fig. 2, while E3 and the E4 rows it selects are target-conditioned.
+  Current result: Fig. 2 cannot identify the curation details, and
+  table-tuned settings still miss the random-feed and Phi_max patterns (see
+  `experiments/paper2022/ESTIMATION_RESULTS.md`).

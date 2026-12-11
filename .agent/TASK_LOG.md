@@ -16,6 +16,12 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
   226 tests pass. The predecessor paper [17] is obtained and recorded in the
   evidence file; it changes no result. The exploratory deny-on-exposure block
   (stage 3) also fails the Fig. 2 test.
+- Mechanism estimation (2026-12-11): `paper_best_reading_estimation` fits
+  five unreported details. A Fig. 2-only fit predicts Tables 4/5/7 no better
+  than no curation effect. Table-tuned settings (target-conditioned) cut the
+  Tables 4/5 error from 0.79 to 0.60-0.63, but fail held-out Table 7, amplify
+  under random feeds and leave Phi_max flat (see
+  `experiments/paper2022/ESTIMATION_RESULTS.md`).
 - Earlier validation: 193 full tests passed after final proxy integration;
   complete ACL2017/FakeNewsNet preparation passed all snapshot locks. A
   real-data two-case reduced-budget LHS/SMC smoke completed as
@@ -29,6 +35,8 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
 | --- | --- | --- |
 | 2026-12-10 | Add a separate `paper_best_reading` profile instead of relaxing `paper_literal`. | Gives an end-to-end, documented comparison with Tables 4/5/7 without changing the strict ledger or its fail-closed gate. |
 | 2026-12-10 | Select mechanism readings only by the paper's published chronological run (Fig. 2); hold Tables 4/5/7 out. | Avoids tuning readings to the outcomes being compared. |
+| 2026-12-11 | Estimate unreported mechanism details in a separate `paper_best_reading_estimation` profile: E1 fits Fig. 2 only, E2 predicts the tables, E3 is a labelled target-conditioned search on Tables 4/5 with Table 7 held out, E4 re-runs finalists on fresh seeds. | Keeps the Fig. 2-only rule for replication claims while measuring what the tables would require. |
+| 2026-12-11 | Record the estimation declaration in `ESTIMATION_RESULTS.md`, not `best_reading_evidence.json`. | The best-reading run records that file's checksum and the dashboard export checks it. |
 | 2026-06-05 | Use `Social Feed ABM Replication` as the project identity. | Matches the repository name and public GitHub framing. |
 | 2026-06-05 | Start with a synthetic ABM replication before original cascade validation. | Avoids blocking on restricted data access and creates a reproducible MVP. |
 | 2026-06-05 | Do not commit restricted raw Twitter-derived cascade data. | Protects data rights, privacy, and reproducibility expectations. |
@@ -82,6 +90,7 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
 | 2026-12-10 | Obtained and read the predecessor paper [17] (DOI 10.36190/2021.63). | `experiments/paper2022/best_reading_evidence.json`, `ACQUISITION_NOTES.md`, `BEST_READING_RESULTS.md`, `.agent/` | Full tests; `check_repo.py`; evidence JSON parses. | [17] uses percentages of the population, which supports the Phi scale and seed counts already used; its per-exposure contagion matches per-item; it has no newsfeed; its deny pathway has no counterpart in the best reading. No run changed. |
 | 2026-12-10 | Declared and ran the exploratory `deny_on_exposure` block (stage 3). | `paper2022/best_reading.py` (`exposure_rule`, `_view_feed`, denier series), `scripts/run_paper2022_best_reading.py` (stage 3), config, evidence, tests, docs | 225 tests; `check_repo.py`; stored runs recomputed bit-identically; full run with stages 1-2 identical to the earlier run. | Deny on unshared story views bounds per-item spread (3.2-4.7x Fig. 2, against 23-62x) but no reading meets the Fig. 2 band; the pick shows no popularity amplification. Stage-1 selection unchanged. |
 | 2026-12-10 | Added the best-reading profile to the dashboard and fixed the stage-1 record. | `scripts/export_paper2022_best_reading_dashboard.py`, `outputs/replication-dashboard/` (data, app, styles, check, README), `scripts/run_paper2022_best_reading.py`, tests, docs | 226 tests; `npm run check`; `check_repo.py`; browser check at phone, laptop and wide widths; re-run byte-identical except the stage-1 candidate list. | Stage-3 readings no longer leak into `comparison.json`/`comparison.md` stage 1; final run `20261210T041849568064Z_6771fd0617a5`. |
+| 2026-12-11 | Built and ran mechanism estimation (`paper_best_reading_estimation`). | `paper2022/best_reading.py` (five new reading options), `paper2022/estimation.py`, `scripts/run_paper2022_estimation.py`, `configs/paper2022_estimation.json`, `tests/test_paper2022_estimation.py`, README, REPRODUCIBILITY, `experiments/paper2022/ESTIMATION_RESULTS.md` | 253 tests; `check_repo.py`; recorded best-reading runs reproduce bit for bit; results independent of worker count; full run `20261210T174042612849Z_507ceff9af1b`. | Fig. 2 cannot identify the curation details; table-tuned settings put popularity first but also amplify under random feeds and never reproduce the Phi_max rise. Nothing committed. |
 
 ## Follow-Ups
 
@@ -91,6 +100,11 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
 - Treat any further best-reading mechanism search (for example feeds limited
   to the current step, or believers sharing the story once) as exploratory,
   declared before running, and never selected with Tables 4/5/7.
+- Ask the authors whether popularity and random feeds draw from followed
+  accounts or the whole network, how retweet counts enter the popularity
+  score, and whether believers tweet the story once. A whole-network feed
+  option is the untested reading that could give the Table 4/5/7 pattern;
+  Fig. 2 cannot test it, so any run of it is target-conditioned.
 
 - Request original code/artifacts or author clarification for every unresolved
   fidelity-ledger item.

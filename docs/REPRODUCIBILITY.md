@@ -448,6 +448,47 @@ python3 scripts/run_paper2022_best_reading.py --config configs/paper2022_best_re
   evidence file changed after the run. Pushing the result to `main` publishes
   it at https://replication-dashboard.vercel.app (see the dashboard README).
 
+## Mechanism-Estimation Records
+
+`paper_best_reading_estimation` estimates mechanism details the paper does
+not report, on the best-reading model. Published values (Tables 2, 3 and 6,
+N_agents, N_followers, N_posts) stay fixed.
+
+```bash
+python3 scripts/run_paper2022_estimation.py --config configs/paper2022_estimation.json
+```
+
+- Inputs: `configs/paper2022_estimation.json` (parameter space, budgets,
+  stage definitions; declared 2026-12-11 before the full run), the
+  best-reading config it names as `base_config` (cases, simulation settings,
+  base readings), the evidence file (Fig. 2 markers) and, for the observed
+  fit, the local ignored Tupac tree file.
+- Parameters: `reshare_attention`, `deny_probability`, `post_probability`,
+  `feed_window`, `story_posting` and four categorical best-reading factors.
+  Their defaults in `Readings` reproduce every earlier best-reading run bit
+  for bit (tested against recorded hashes).
+- Seeds: base seed `3546915`. The design and the E1/E3 searches use the
+  best-reading run seeds (common random numbers); E2 draw `k` and E4 use
+  derived fresh seeds; SMC proposals use seeds derived from the stage,
+  population and batch. Results do not depend on `--workers`.
+- Stages: design (Latin hypercube, 256 points, Tupac and Bieber, five runs);
+  E1 ABC-SMC on the Fig. 2 distance |ln ratio| down to ln 2 (Tables never
+  read); E2 posterior predictive (40 draws, five fresh-seed runs each, all
+  three cases); E3 target-conditioned ABC-SMC on Tables 4 and 5 under the
+  Fig. 2 constraint (Table 7 held out); E4 finalists (20 fresh-seed runs,
+  paired bootstrap 95% intervals and five-run 90% intervals).
+- Run directory: `outputs/paper2022_estimation/<UTC timestamp>_<config
+  hash>/` with `config_snapshot.json`, `run_record.json`, `design.json`,
+  `calibration.json`, `posterior_predictive.json`, `target_search.json`,
+  `finalists.json`, `screening.json`, `report.md` and `manifest.json`.
+- `--budget smoke` shrinks every stage for an execution check (about 35
+  seconds on 10 cores) and labels the run `smoke`.
+- The full budget simulates about 50,000 feed runs. In the recorded run
+  (`20261210T174042612849Z_507ceff9af1b`), the design through E3 took 1 h 27
+  min on 10 cores. E4 then took 8 h 25 min because the machine slept, so that
+  wall time is not representative. Results and interpretation:
+  `experiments/paper2022/ESTIMATION_RESULTS.md`.
+
 ## Outputs
 
 - Write generated artifacts under `outputs/`.

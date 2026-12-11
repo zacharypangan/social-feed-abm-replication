@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "profile": "paper_best_reading_estimation",
+  "declared": "2026-12-11",
+  "description": "Simulation-based estimation of the mechanism details Gausen, Luk and Guo (2022) do not report, on top of the paper_best_reading model. Published values (Tables 2, 3 and 6, N_agents, N_followers, N_posts) stay fixed. E1 calibrates the unreported parameters with ABC-SMC against the paper's published chronological run (Fig. 2) only. E2 propagates the E1 posterior to Tables 4, 5 and 7 (held out) with fresh seeds. E3 is a separately labelled, target-conditioned search that uses Tables 4 and 5 under the Fig. 2 constraint and holds Table 7 out. E4 re-runs the best E3 points and the E1 best fit with fresh seeds, more runs and bootstrap intervals. None of these results is a literal or author-confirmed replication.",
+  "base_config": "configs/paper2022_best_reading.json",
+  "seed": 3546915,
+  "fixed_overrides": {
+    "reshare_unit": "per_item",
+    "exposure_rule": "deny_unshared_story"
+  },
+  "parameter_space": [
+    {
+      "name": "reshare_attention",
+      "scale": "log",
+      "bounds": [0.01, 1.0],
+      "rationale": "Share of viewed tweets that get a reshare decision. 1 is Fig. 1's per-item rule, which overshoots Fig. 2 by 23 to 62 times; about 1 / N_posts = 0.025 matches the per-view diagnostic in expectation. The paper does not say how many viewed tweets an agent considers."
+    },
+    {
+      "name": "deny_probability",
+      "scale": "log",
+      "bounds": [0.001, 1.0],
+      "rationale": "Chance that a considered, unshared story tweet moves a susceptible agent to deny. Section 3.1 defines deny but no transition into it; [17] has an exposure-to-deny transition with a small probability of its own; 1 is the stage-3 rule and 0.001 is effectively off."
+    },
+    {
+      "name": "post_probability",
+      "scale": "linear",
+      "bounds": [0.05, 1.0],
+      "rationale": "Chance that an online agent posts its own tweet. Section 3.1 mentions a posting probability but gives no value; 1 is Fig. 1 (every online agent tweets)."
+    },
+    {
+      "name": "feed_window",
+      "scale": "log_int",
+      "bounds": [1, 80],
+      "rationale": "Feed visibility: posts older than this many timesteps leave the feed. 80 covers every case horizon (no limit, as in the best reading); 1 keeps only posts made earlier in the same timestep. The paper does not say which tweets stay visible."
+    },
+    {
+      "name": "story_posting",
+      "scale": "categorical",
+      "choices": ["every_online_step", "once"],
+      "rationale": "Whether a believer tweets the story every time it posts (Fig. 1 as read by the best reading) or at most once (a follow-up candidate in TASK_LOG)."
+    },
+    {
+      "name": "network",
+      "scale": "categorical",
+      "choices": ["undirected", "directed_follow"],
+      "rationale": "Barabasi-Albert construction; the paper does not say whether follow links are directed (best-reading grid factor)."
+    },
+    {
+      "name": "feed_unit",
+      "scale": "categorical",
+      "choices": ["neighbour_latest_post", "post"],
+      "rationale": "Whether the feed ranks neighbours (latest post each) or individual posts (best-reading grid factor)."
+    },
+    {
+      "name": "popularity_score",
+      "scale": "categorical",
+      "choices": ["retweets_plus_followers", "retweets_then_followers"],
+      "rationale": "How popularity combines retweets and followers; the paper names both but not the rule (best-reading robustness factor)."
+    },
+    {
+      "name": "retweet_count_scope",
+      "scale": "categorical",
+      "choices": ["latest_post", "cumulative"],
+      "rationale": "Whether popularity counts the shown post's retweets or the author's cumulative retweets (best-reading robustness factor)."
+    }
+  ],
+  "design": {
+    "purpose": "Latin hypercube over the parameter space: the prior sample for E1 and E3 and the data for factor screening.",
+    "lhs_points": 256,
+    "n_runs": 5,
+    "cases": ["false_tupac_hiding", "nonrumor_justin_bieber_loving_himself"]
+  },
+  "calibration": {
+    "id": "E1",
+    "purpose": "Estimate the parameters from the paper's chronological run (Fig. 2) only.",
+    "case": "false_tupac_hiding",
+    "ratio_band": [0.5, 2.0],
+    "distance": "|ln(simulated mean Phi / paper mean Phi)| at the 30 non-seed Fig. 2 marker steps; the target tolerance ln 2 is the best-reading consistency band",
+    "n_runs": 5,
+    "smc": {
+      "particles": 128,
+      "max_populations": 5,
+      "quantile": 0.5,
+      "target_tolerance": 0.6931471805599453,
+      "batch_size": 128,
+      "max_proposals_per_population": 2560
+    }
+  },
+  "posterior_predictive": {
+    "id": "E2",
+    "purpose": "Predict Tables 4, 5 and 7 from the E1 posterior. Each draw gets fresh seeds and five runs, as in the paper, so the intervals include parameter and Monte Carlo uncertainty.",
+    "draws": 40,
+    "n_runs": 5,
+    "cases": ["false_tupac_hiding", "nonrumor_justin_bieber_loving_himself", "false_helric_fredou"]
+  },
+  "target_search": {
+    "id": "E3",
+    "claim": "target-conditioned exploration: reverse engineering which mechanism values could produce the paper's tables; not replication evidence",
+    "purpose": "ABC-SMC on Tables 4 and 5 (all scored cells) with the Fig. 2 consistency band as a hard constraint. Table 7 is held out.",
+    "tuned_cases": ["false_tupac_hiding", "nonrumor_justin_bieber_loving_himself"],
+    "holdout_cases": ["false_helric_fredou"],
+    "distance": "root mean square over scored Table 4 and 5 cells of ln(1 + simulated relative change) - ln(1 + paper relative change); infinite when the Fig. 2 test fails",
+    "n_runs": 5,
+    "smc": {
+      "particles": 64,
+      "max_populations": 4,
+      "quantile": 0.5,
+      "target_tolerance": 0.0,
+      "batch_size": 64,
+      "max_proposals_per_population": 640
+    }
+  },
+  "finalists": {
+    "id": "E4",
+    "purpose": "Re-run the best distinct E3 particles, the E1 best Fig. 2 fit and the stage-1 best reading with fresh seeds and 20 runs: paired bootstrap 95% intervals for the 20-run effect and five-run predictive intervals for comparison with the paper's five-run values.",
+    "count": 4,
+    "min_unit_distance": 0.15,
+    "n_runs": 20,
+    "reference_readings": {
+      "best_reading_stage1_selected": {
+        "network": "directed_follow",
+        "reshare_unit": "per_view",
+        "feed_unit": "neighbour_latest_post"
+      }
+    }
+  },
+  "bootstrap_repetitions": 2000,
+  "reporting": {
+    "output_root": "outputs/paper2022_estimation"
+  }
+}
