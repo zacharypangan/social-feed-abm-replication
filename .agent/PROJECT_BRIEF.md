@@ -83,6 +83,10 @@ Use this file to give future Codex sessions high-signal project context.
   documented evidence gates pass. Mechanism estimation: `python3
   scripts/run_paper2022_estimation.py --config configs/paper2022_estimation.json`
   (over an hour on 10 cores; `--budget smoke` takes about 35 seconds).
+  Parameter recovery: `python3 scripts/run_paper2022_recovery.py --config
+  configs/paper2022_recovery.json` (about 8 minutes on 10 cores).
+  Panel fit: `python3 scripts/run_paper2022_panel_fit.py --config
+  configs/paper2022_panel_fit.json`.
 - Dashboard check: run `npm run check` from
   `outputs/replication-dashboard/`.
 
@@ -132,3 +136,14 @@ Use this file to give future Codex sessions high-signal project context.
   Current result: Fig. 2 cannot identify the curation details, and
   table-tuned settings still miss the random-feed and Phi_max patterns (see
   `experiments/paper2022/ESTIMATION_RESULTS.md`).
+- Judge a mechanism reading by the paper's three chronological panels, not by
+  its calibration error. `paper_best_reading_recovery` showed that the error
+  barely depends on the probabilities, while the panels reject every current
+  reading (see `experiments/paper2022/RECOVERY_RESULTS.md`).
+- `paper_best_reading_panel_fit` reproduces all three chronological panels
+  with Table 3 fixed: per item, a two-step feed window and a posting
+  probability of 0.2 to 0.3, with Bieber's probabilities lifted 1.4 times by
+  its spread. At that fit a feed holds about 5 tweets against N_posts of 40,
+  so the four feeds show the same tweets and Tables 4, 5 and 7 fail. The
+  feed pool (followed accounts or the whole network) is the likeliest
+  remaining difference (see `experiments/paper2022/PANEL_FIT_RESULTS.md`).

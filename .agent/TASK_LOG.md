@@ -22,6 +22,20 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
   Tables 4/5 error from 0.79 to 0.60-0.63, but fail held-out Table 7, amplify
   under random feeds and leave Phi_max flat (see
   `experiments/paper2022/ESTIMATION_RESULTS.md`).
+- Parameter recovery (2026-12-14): `paper_best_reading_recovery` recalibrates
+  four fixed readings over the authors' own Sobol design. The target barely
+  constrains the probabilities, and no reading reproduces the paper's
+  chronological panels: believers in the model tweet the story too often. An
+  exploratory lead (per item, two-step feed, posting probability 0.2) matches
+  Tupac and Helric but not Bieber (see
+  `experiments/paper2022/RECOVERY_RESULTS.md`).
+- Panel fit (2026-12-16): `paper_best_reading_panel_fit` fits the unreported
+  rules to all three chronological panels with Table 3 fixed. Per item, a
+  two-step window and posting probability 0.25 reproduce them (fit test
+  p = 0.81, 0.46, 0.82; 0.2 and 0.3 fit as well), with Bieber's spread
+  lifting its probabilities 1.4 times. The held-out Tables 4, 5 and 7 fail:
+  feeds hold about 5 tweets against N_posts of 40, so every feed shows the
+  same tweets (see `experiments/paper2022/PANEL_FIT_RESULTS.md`).
 - Earlier validation: 193 full tests passed after final proxy integration;
   complete ACL2017/FakeNewsNet preparation passed all snapshot locks. A
   real-data two-case reduced-budget LHS/SMC smoke completed as
@@ -37,6 +51,7 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
 | 2026-12-10 | Select mechanism readings only by the paper's published chronological run (Fig. 2); hold Tables 4/5/7 out. | Avoids tuning readings to the outcomes being compared. |
 | 2026-12-11 | Estimate unreported mechanism details in a separate `paper_best_reading_estimation` profile: E1 fits Fig. 2 only, E2 predicts the tables, E3 is a labelled target-conditioned search on Tables 4/5 with Table 7 held out, E4 re-runs finalists on fresh seeds. | Keeps the Fig. 2-only rule for replication claims while measuring what the tables would require. |
 | 2026-12-11 | Record the estimation declaration in `ESTIMATION_RESULTS.md`, not `best_reading_evidence.json`. | The best-reading run records that file's checksum and the dashboard export checks it. |
+| 2026-12-16 | Fit the unreported rules to all three chronological panels in a separate `paper_best_reading_panel_fit` profile, with the "fits as well" threshold set by drawing five-run panels from the best fit, and keep post-hoc checks in their own script and record. | The panels, not the calibration error, separate the readings; post-hoc checks must not blur the declared verdicts. |
 | 2026-06-05 | Use `Social Feed ABM Replication` as the project identity. | Matches the repository name and public GitHub framing. |
 | 2026-06-05 | Start with a synthetic ABM replication before original cascade validation. | Avoids blocking on restricted data access and creates a reproducible MVP. |
 | 2026-06-05 | Do not commit restricted raw Twitter-derived cascade data. | Protects data rights, privacy, and reproducibility expectations. |
@@ -91,9 +106,22 @@ Use this file for durable continuity across coding-agent sessions. Keep entries 
 | 2026-12-10 | Declared and ran the exploratory `deny_on_exposure` block (stage 3). | `paper2022/best_reading.py` (`exposure_rule`, `_view_feed`, denier series), `scripts/run_paper2022_best_reading.py` (stage 3), config, evidence, tests, docs | 225 tests; `check_repo.py`; stored runs recomputed bit-identically; full run with stages 1-2 identical to the earlier run. | Deny on unshared story views bounds per-item spread (3.2-4.7x Fig. 2, against 23-62x) but no reading meets the Fig. 2 band; the pick shows no popularity amplification. Stage-1 selection unchanged. |
 | 2026-12-10 | Added the best-reading profile to the dashboard and fixed the stage-1 record. | `scripts/export_paper2022_best_reading_dashboard.py`, `outputs/replication-dashboard/` (data, app, styles, check, README), `scripts/run_paper2022_best_reading.py`, tests, docs | 226 tests; `npm run check`; `check_repo.py`; browser check at phone, laptop and wide widths; re-run byte-identical except the stage-1 candidate list. | Stage-3 readings no longer leak into `comparison.json`/`comparison.md` stage 1; final run `20261210T041849568064Z_6771fd0617a5`. |
 | 2026-12-11 | Built and ran mechanism estimation (`paper_best_reading_estimation`). | `paper2022/best_reading.py` (five new reading options), `paper2022/estimation.py`, `scripts/run_paper2022_estimation.py`, `configs/paper2022_estimation.json`, `tests/test_paper2022_estimation.py`, README, REPRODUCIBILITY, `experiments/paper2022/ESTIMATION_RESULTS.md` | 253 tests; `check_repo.py`; recorded best-reading runs reproduce bit for bit; results independent of worker count; full run `20261210T174042612849Z_507ceff9af1b`. | Fig. 2 cannot identify the curation details; table-tuned settings put popularity first but also amplify under random feeds and never reproduce the Phi_max rise. Nothing committed. |
+| 2026-12-14 | Built and ran parameter recovery (`paper_best_reading_recovery`). | `paper2022/recovery.py`, `paper2022/chronological.py` (fast chronological runs), `paper2022/best_reading.py` (probability-spread options), `scripts/run_paper2022_recovery.py`, `configs/paper2022_recovery.json`, `experiments/paper2022/calibration_evidence.json`, `tests/test_paper2022_recovery.py`, README, REPRODUCIBILITY, `experiments/paper2022/RECOVERY_RESULTS.md` | 283 tests; `check_repo.py`; results identical for 1, 3 and 7 workers; fast simulator matches the full one; full run `20261214T054620458454Z_36cce55968de`. | Table 3 is a Sobol point on round ranges. Per view fits it but 38-81% of the search space fits as well; per item and deny on exposure are rejected; the paper's panels reject all four readings. Nothing committed. |
+| 2026-12-16 | Built and ran the panel fit (`paper_best_reading_panel_fit`). | `paper2022/panel_fit.py`, `paper2022/chronological.py` (posting probabilities below 1), `scripts/run_paper2022_panel_fit.py`, `scripts/posthoc_paper2022_panel_fit.py`, `configs/paper2022_panel_fit.json`, `tests/test_paper2022_panel_fit.py`, `tests/test_paper2022_recovery.py`, README, REPRODUCIBILITY, `experiments/paper2022/PANEL_FIT_RESULTS.md` | Full tests; `check_repo.py`; results identical for 1, 3 and 7 workers; six planted posting-rule slips caught; full run `20261215T184746343707Z_200936f7fd92`; post-hoc run reproduces its F3 numbers exactly. | Panels reproduced (per item, two-step window, posting 0.2-0.3); Tables 4, 5 and 7 fail because feeds hold about 5 tweets against N_posts of 40. P1 and P2 held, P3 and P4 did not. Nothing committed. |
 
 ## Follow-Ups
 
+- Test whole-network feeds at the panel fit, declared before running. If all
+  four feeds draw on the whole network, fit it to the panels and hold out
+  Tables 4, 5 and 7. If only popularity and random feeds do, the panels
+  cannot test it and the run is target-conditioned. At the fit, followed
+  accounts supply about 5 tweets per view; the whole network would supply 44
+  to 100 (`PANEL_FIT_RESULTS.md`).
+- Add to the author questions: the posting probability of Section 3.1, the
+  feed's time window, the calibrated standard deviations and search ranges
+  (the panel fit needs Bieber's spread to lift its probabilities 1.4 times),
+  Bieber's P_reject in Table 3, Helric's agent or follower count, and the
+  axis of Fig. A.1.
 - Ask the authors how agents enter the deny state, and about the posting
   rule, feed visibility and network construction; the deny-on-exposure
   reading alone does not reconcile Fig. 1 with Fig. 2.

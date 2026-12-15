@@ -489,6 +489,114 @@ python3 scripts/run_paper2022_estimation.py --config configs/paper2022_estimatio
   wall time is not representative. Results and interpretation:
   `experiments/paper2022/ESTIMATION_RESULTS.md`.
 
+## Parameter-Recovery Records
+
+`paper_best_reading_recovery` repeats the paper's calibration on the
+best-reading model with each mechanism reading held fixed, and tests whether
+the published probabilities are a good fit. It is separate from the strict
+recalibration workflow (`run_paper2022_recalibration.py`).
+
+```bash
+python3 scripts/run_paper2022_recovery.py --config configs/paper2022_recovery.json
+```
+
+- Inputs: `configs/paper2022_recovery.json` (readings, budgets, statistics
+  and verdict rules; declared 2026-12-14 before the full run), the
+  best-reading config it names as `base_config`,
+  `experiments/paper2022/calibration_evidence.json` (search design, Fig. A.1,
+  decoded chronological panels) and the three local ignored cascade trees.
+  All three are required, because they are the calibration target.
+- Calibration error: mean squared error between the mean Phi of five
+  chronological runs and observed Phi, at observed hours only, seed step
+  included. With more runs of a candidate, the expected five-run error is
+  estimated without bias.
+- Simulator: `paper2022/chronological.py` gives the chronological story
+  counts of the best-reading model roughly 10 to 40 times faster than
+  `simulate_feed`. It is equal in distribution, not draw for draw; the tests
+  compare the two. R6 uses the full simulator.
+- New `Readings` options: `p_online_sd`, `p_reshare_sd`, `p_reject_sd` and
+  `probability_draw`. Their defaults reproduce every earlier run bit for bit.
+- Seeds: base seed `20221214`. Every candidate and sub-stage gets its own
+  derived seed, so no point is judged on the runs that selected it. Networks
+  come from a seeded bank of 200. Results do not depend on `--workers`.
+- Stages: R1 published values against the paper's panels; R2 recovery over
+  the authors' Sobol design (Tupac and Bieber); R3 the repository's surrogate
+  search with means and standard deviations free; R4 error map over P_online
+  and P_reshare; R5 R2 under other spreads; R6 Tables 4, 5 and 7 at the
+  published values and at the best-fitting R2 points (nothing is tuned on
+  them).
+- Run directory: `outputs/paper2022_recovery/<UTC timestamp>_<config hash>/`
+  with `config_snapshot.json`, `run_record.json`, `cells/<stage>__*.json`
+  (written as each cell finishes), `results.json`, `report.md` and
+  `manifest.json`.
+- `--budget smoke` shrinks every stage for an execution check (about two
+  minutes on four cores) and labels the run `smoke`.
+- The full budget simulates 143,600 runs and took 8 minutes on 10 cores
+  (`20261214T054620458454Z_36cce55968de`). Results and interpretation:
+  `experiments/paper2022/RECOVERY_RESULTS.md`.
+
+## Panel-Fit Records
+
+`paper_best_reading_panel_fit` keeps Table 3's probabilities and fits the
+mechanism rules the paper does not report to the paper's own chronological
+runs. Tables 4, 5 and 7 are held out.
+
+```bash
+python3 scripts/run_paper2022_panel_fit.py --config configs/paper2022_panel_fit.json
+```
+
+- Inputs: `configs/paper2022_panel_fit.json` (grid, objective, budgets,
+  verdict rules and predictions; declared 2026-12-16 before the full run), the
+  best-reading config it names as `base_config`,
+  `experiments/paper2022/calibration_evidence.json` (the decoded panels) and
+  the three local ignored cascade trees, which F3 and F4 use.
+- Fitted: reshare unit (per item or per view), feed window (1, 2, 3, 4 or 8
+  steps, or each neighbour's latest post), posting rule (posting probability
+  0.05 to 1, or the story tweeted once), and each case's spread ratio (0 to 2
+  times Table 3's means). Helric runs with 2,000 agents so that one tweet is
+  worth 0.05 Phi, as in its panel; the runner refuses a scale that does not
+  match a panel.
+- Objective: a composite log-likelihood of the panels' five-run totals of
+  story tweets, step by step (negative binomial with the simulated mean and
+  variance, Poisson when not over-dispersed; each mean at least 0.5 tweets
+  over all simulated runs). Each case keeps its own best spread ratio.
+- Stages: F1 screens every setting; F2 re-scores the 12 best mechanisms and
+  the two reference settings with fresh runs; F3 draws five-run panels from
+  fresh runs of the best fit to set how far below it a mechanism can fall and
+  still fit as well, and to test whether the paper's panels are typical of it;
+  F4 checks Helric at 1,000 agents and 50 followers, Bieber with the design
+  P_reject, and the R2 recovery test under the fitted mechanism; F5 predicts
+  Tables 4, 5 and 7 with the full simulator.
+- Simulator: F1 to F4 use `paper2022/chronological.py`, which now also covers
+  posting probabilities below 1 (an agent that did not post is renewed by any
+  retweet). Tests compare it with `simulate_feed` and fail when any of six
+  deliberately planted renewal and posting slips is present.
+- Seeds: base seed `20221216`; every job gets its own derived seed (see
+  `run_record.json`), so no setting is judged on the runs that selected it.
+  Results do not depend on `--workers`.
+- Run directory: `outputs/paper2022_panel_fit/<UTC timestamp>_<config hash>/`
+  with `config_snapshot.json`, `run_record.json`, `cells/<stage>__*.json`
+  (written as each cell finishes), `results.json`, `report.md` and
+  `manifest.json`.
+- `--budget smoke` shrinks every stage for an execution check (under two
+  minutes on 10 cores at full scale) and labels the run `smoke`.
+- The full budget simulates 353,680 runs and took 31 minutes on 10 cores
+  (`20261215T184746343707Z_200936f7fd92`). Results and interpretation:
+  `experiments/paper2022/PANEL_FIT_RESULTS.md`.
+- Post-hoc checks, chosen after that run, are kept apart from it:
+
+  ```bash
+  python3 scripts/posthoc_paper2022_panel_fit.py outputs/paper2022_panel_fit/<run id>
+  ```
+
+  The script rebuilds the study from the run's config snapshot. It refuses
+  to run if an input the run recorded has changed, and it must reproduce the
+  run's F3 numbers exactly before computing anything else. It re-runs the
+  fit test with every drawn panel re-fitted, measures Phi_avg changes with
+  300 fresh full-simulator runs, and counts how many tweets a feed holds
+  against how many are read. Output goes to `<run id>_posthoc.json` beside
+  the run directory, which it never overwrites. About 3 minutes on 10 cores.
+
 ## Outputs
 
 - Write generated artifacts under `outputs/`.

@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "profile": "paper_best_reading_panel_fit",
+  "declared": "2026-12-16",
+  "description": "Fit of the unpublished posting rule, feed window and probability spreads of the best-reading model of Gausen, Luk and Guo (2022) to the paper's own chronological runs (Figs. 3(a), 5(a) and B.1(a), decoded in calibration_evidence.json). Table 3's probabilities stay fixed. Tables 4, 5 and 7 are held out: they are simulated only in F5, after the fit is final, and tune nothing. Results are a test of the best-reading model, not a literal or author-confirmed replication.",
+  "base_config": "configs/paper2022_best_reading.json",
+  "calibration_evidence": "experiments/paper2022/calibration_evidence.json",
+  "seed": 20221216,
+  "seen_before_declaration": [
+    "Everything in the parameter-recovery run 20261214T054620458454Z_36cce55968de and experiments/paper2022/RECOVERY_RESULTS.md (R1 to R6), including that equally good per-view calibrations predict near-zero curation effects.",
+    "The exploratory scan of 40 combinations of reshare unit, story posting, feed window and posting probability (30 runs each, chronological panels only) and its fresh-seed re-run of 8 settings (100 runs each). Its best setting, per item with a two-step feed and posting probability 0.2 at spread ratio 0.5, gave panel levels 0.062 (Tupac), 0.038 (Bieber) and 0.029 (Helric, 2,000 agents) against 0.059, 0.196 and 0.030. With all three standard deviations at 0.1 and posting probability 0.3, Bieber's level was 0.148.",
+    "Timing runs of the fast simulator at full scale for 11 settings; 9 of them printed mean Phi over all steps (for example 0.063, 0.039 and 0.035 for per item, two-step feed, posting probability 0.2).",
+    "Full-scale comparisons of the fast and full simulators (story tweets by step window): two settings at 300 runs each, then the exploratory lead's Helric case at 1,500 runs each.",
+    "Test-design runs on small synthetic networks, and smoke runs of this workflow on 100-agent networks with the fixture cascades.",
+    "Tables 4, 5 and 7 as published. No setting with a posting probability below 1 has been simulated on the popularity, belief or random feeds."
+  ],
+  "predictions": [
+    "P1: the best fit has a posting probability below 1, because believers who tweet the story at every online step already exceed the paper's early totals (RECOVERY_RESULTS.md, R1).",
+    "P2: Bieber's best spread ratio is larger than Tupac's and Helric's.",
+    "P3: if the best fit combines a feed window of at most two steps with a posting probability of at most 0.3, a feed usually holds fewer posts than an agent reads. Then all four feeds show the same posts, every Phi_avg change at the best fit lies within plus or minus 0.10, and the held-out test fails.",
+    "P4: under the fitted mechanism, Table 3 still fits the observed cascades but is not identified (F4 recovery)."
+  ],
+  "fixed_overrides": {
+    "network": "directed_follow"
+  },
+  "case_settings": {
+    "false_helric_fredou": {
+      "simulation": {
+        "n_agents": 2000
+      },
+      "basis": "The Helric panel counts tweets at 0.05 Phi (calibration_evidence.json item chronological_panels). 2,000 agents with 100 followers keeps the other cases' follower count; 1,000 agents with 50 followers is checked in F4."
+    }
+  },
+  "mechanism_grid": {
+    "reshare_unit": ["per_item", "per_view"],
+    "feed_window": [1, 2, 3, 4, 8, null],
+    "posting": [
+      {"story_posting": "every_online_step", "post_probability": 0.05},
+      {"story_posting": "every_online_step", "post_probability": 0.1},
+      {"story_posting": "every_online_step", "post_probability": 0.15},
+      {"story_posting": "every_online_step", "post_probability": 0.2},
+      {"story_posting": "every_online_step", "post_probability": 0.25},
+      {"story_posting": "every_online_step", "post_probability": 0.3},
+      {"story_posting": "every_online_step", "post_probability": 0.4},
+      {"story_posting": "every_online_step", "post_probability": 0.5},
+      {"story_posting": "every_online_step", "post_probability": 0.7},
+      {"story_posting": "every_online_step", "post_probability": 1.0},
+      {"story_posting": "once", "post_probability": 1.0}
+    ],
+    "note": "feed_window null shows each neighbour's latest post whatever its age (the current selection). story_posting once lets a believer tweet the story only once."
+  },
+  "spread_ratios": [0.0, 0.25, 0.5, 1.0, 1.5, 2.0],
+  "spread_note": "Per case, the standard deviations of P_online, P_reshare and P_reject are the ratio times Table 3's means (probability_sd_ratio), drawn once per agent from a normal distribution clipped to [0, 1]. The paper calibrates them but does not print them.",
+  "objective": {
+    "name": "panel log-likelihood",
+    "definition": "For each panel step k (seed step excluded), the five runs' total story tweets T_k is scored as a sum of five independent per-run counts with the simulated mean m_k and variance v_k at that step: negative binomial with size 5 m_k^2 / (v_k - m_k) and mean 5 m_k when v_k > m_k, otherwise Poisson with mean 5 m_k. A case's log-likelihood is the sum over its panel steps of log P(T_k). Steps are treated as independent (a composite likelihood); F3 calibrates for that.",
+    "mean_floor_tweets": 0.5,
+    "mean_floor_note": "m_k is at least 0.5 tweets over all simulated runs of the cell, so a step no run reaches is penalised, not impossible.",
+    "spreads": "Each case keeps its own best spread ratio for each mechanism (profile log-likelihood). A mechanism's log-likelihood is the sum of its three profiled cases."
+  },
+  "screen": {
+    "id": "F1",
+    "purpose": "Score every mechanism and spread ratio on the three panels.",
+    "runs": 100
+  },
+  "confirm": {
+    "id": "F2",
+    "purpose": "Re-score the leading mechanisms with fresh runs, so the best fit is not chosen and judged on the same runs.",
+    "mechanisms": 12,
+    "runs": 400,
+    "always_include": ["current_selection", "exploratory_lead"]
+  },
+  "calibrate": {
+    "id": "F3",
+    "purpose": "How far below the best can a mechanism fall and still fit as well, and does the best fit reproduce the panels at all?",
+    "runs": 2000,
+    "bootstrap_panels": 2000,
+    "coverage": 0.95,
+    "rule": "Draw five-run panels from fresh runs of the best fit. For each, re-fit every confirmed mechanism and spread with the F2 moments and record how far the best of them beats the true one. A confirmed mechanism fits as well as the best if its F2 log-likelihood is within the 95% point of that gap. Goodness of fit: the share of drawn panels whose log-likelihood under the best fit is at most the paper's, per case and in total.",
+    "reproduced_p_value": 0.05,
+    "panel_check": {
+      "groups": 4000,
+      "tail_share": 0.05,
+      "note": "The R1 statistics (step 1, steps 2 to 8, last third, all steps) at the best fit, for comparison with RECOVERY_RESULTS.md."
+    }
+  },
+  "checks": {
+    "id": "F4",
+    "purpose": "Does the fit survive the open choices of scale and the Bieber misprint, and would a calibration on the cascades still choose Table 3 under the fitted mechanism?",
+    "runs": 400,
+    "case_variants": {
+      "helric_50_followers": {
+        "case": "false_helric_fredou",
+        "label": "Helric with 1,000 agents and 50 followers",
+        "simulation": {"n_agents": 1000, "n_followers": 50}
+      },
+      "bieber_design_p_reject": {
+        "case": "nonrumor_justin_bieber_loving_himself",
+        "label": "Bieber with the search design's P_reject",
+        "parameters": {"p_reject": 0.0205908203125}
+      }
+    },
+    "recovery": {
+      "cases": ["false_tupac_hiding", "nonrumor_justin_bieber_loving_himself"],
+      "pool_size": 256,
+      "block_size": 32,
+      "reference_points": 64,
+      "evaluation_runs": 40,
+      "finalists": 4,
+      "confirmation_runs": 200,
+      "near_best_noise_sds": 1.0,
+      "identified_share": 0.25,
+      "averaged_runs": 5,
+      "note": "The R2 test of RECOVERY_RESULTS.md, repeated with the fitted mechanism and each case's fitted spread."
+    }
+  },
+  "table_predictions": {
+    "id": "F5",
+    "purpose": "Held-out test: Tables 4, 5 and 7 at the best fit and at up to three other mechanisms that fit as well. Nothing is tuned on them.",
+    "best_runs": 60,
+    "near_best_mechanisms": 3,
+    "near_best_runs": 30,
+    "verdict": "Passes if, at the best fit, at least two thirds of the scored cells match the paper's direction and the popularity feed raises Phi_avg most in all three cases. Partial if one of the two holds. Fails otherwise."
+  },
+  "reference_settings": {
+    "current_selection": {
+      "label": "Current selection (per view, latest posts, tweets at every online step)",
+      "mechanism": {"reshare_unit": "per_view", "feed_window": null, "story_posting": "every_online_step", "post_probability": 1.0},
+      "spread_ratio": 0.5
+    },
+    "exploratory_lead": {
+      "label": "Exploratory lead (per item, two-step feed, posting probability 0.2)",
+      "mechanism": {"reshare_unit": "per_item", "feed_window": 2, "story_posting": "every_online_step", "post_probability": 0.2},
+      "spread_ratio": 0.5
+    }
+  },
+  "reporting": {
+    "output_root": "outputs/paper2022_panel_fit"
+  }
+}
