@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "profile": "paper_best_reading_recovery",
+  "declared": "2026-12-14",
+  "description": "Parameter recovery on the best-reading model of Gausen, Luk and Guo (2022). Four fixed mechanism readings are recalibrated the way the paper describes: minimise the error between the mean of five chronological runs and the observed cascade, over the authors' own search ranges. A reading that matches the paper's code should make the published probabilities a good fit. Tables 4, 5 and 7 are read only in the last stage, which changes nothing before it. This is separate from the strict recalibration workflow (run_paper2022_recalibration.py) and is not a literal or author-confirmed replication.",
+  "base_config": "configs/paper2022_best_reading.json",
+  "calibration_evidence": "experiments/paper2022/calibration_evidence.json",
+  "seed": 20221214,
+  "seen_before_declaration": [
+    "The published search design, Fig. A.1 and the decoded chronological panels (calibration_evidence.json).",
+    "The paper's own five-run error at those panels' hours: 0.202 (Tupac), 0.399 (Bieber) and 0.102 (Helric), against 0.226, 0.400 and 0.119 for a model in which the story never spreads.",
+    "One timing run per reading and case at the published values. Mean Phi for Tupac, Bieber, Helric: per_view 0.116, 0.068, 0.083; per_item 5.529, 1.262, 1.657; per_item_attention 0.096, 0.055, 0.099; deny_on_exposure 0.492, 0.355, 0.156.",
+    "The earlier best-reading and estimation results for these readings.",
+    "Two smoke runs (10 runs per R1 cell, 16-point pools): the first with the full simulator, the second with its fast chronological equivalent. After the first, only the run budgets changed, because the fast simulator made larger ones affordable. No reading, range, statistic or rule changed."
+  ],
+  "predictions": [
+    "per_view: Table 3 lies inside the near-best set.",
+    "per_item: the fit needs a P_reshare about 40 times smaller than published."
+  ],
+  "fixed_overrides": {
+    "network": "directed_follow"
+  },
+  "readings": [
+    {
+      "id": "per_view",
+      "label": "Per view (current selection)",
+      "overrides": {"reshare_unit": "per_view"}
+    },
+    {
+      "id": "per_item",
+      "label": "Per item (Fig. 1 as drawn)",
+      "overrides": {"reshare_unit": "per_item"}
+    },
+    {
+      "id": "per_item_attention",
+      "label": "Per item, 1 in 40 viewed tweets considered",
+      "overrides": {"reshare_unit": "per_item", "reshare_attention": 0.025}
+    },
+    {
+      "id": "deny_on_exposure",
+      "label": "Per item, unshared story views end in deny",
+      "overrides": {"reshare_unit": "per_item", "exposure_rule": "deny_unshared_story"}
+    }
+  ],
+  "case_variants": {
+    "bieber_design_p_reject": {
+      "case": "nonrumor_justin_bieber_loving_himself",
+      "label": "Bieber with the search design's P_reject",
+      "parameters": {"p_reject": 0.0205908203125},
+      "basis": "calibration_evidence.json item bieber_p_reject"
+    },
+    "helric_2000_agents": {
+      "case": "false_helric_fredou",
+      "label": "Helric with 2,000 agents (0.05 Phi per tweet)",
+      "simulation": {"n_agents": 2000},
+      "basis": "calibration_evidence.json item helric_tweet_size"
+    },
+    "helric_50_followers": {
+      "case": "false_helric_fredou",
+      "label": "Helric with 50 followers (0.05 Phi per tweet)",
+      "simulation": {"n_followers": 50},
+      "basis": "calibration_evidence.json item helric_tweet_size"
+    }
+  },
+  "spread_variants": [
+    {
+      "id": "no_spread",
+      "label": "No spread (sd = 0)",
+      "note": "Also what a fresh draw per decision gives at the default spread, to within 0.5%.",
+      "overrides": {"probability_sd_ratio": 0.0}
+    },
+    {
+      "id": "wide_spread",
+      "label": "Wide spread (sd = mean), drawn once per agent",
+      "overrides": {"probability_sd_ratio": 1.0}
+    },
+    {
+      "id": "wide_spread_redrawn",
+      "label": "Wide spread (sd = mean), redrawn at every decision",
+      "overrides": {"probability_sd_ratio": 1.0, "probability_draw": "per_decision"}
+    }
+  ],
+  "objective": {
+    "feed": "chronological",
+    "averaged_runs": 5,
+    "error": "Mean squared error between the mean Phi of five runs and observed Phi, simulated step k against observed hour k, observed hours only, seed step included. Reported as its square root. With more than five runs of a candidate, the expected five-run error is estimated without bias from the runs' mean and variance at each hour."
+  },
+  "panel_check": {
+    "id": "R1",
+    "purpose": "At the published values, does each reading produce the chronological runs the paper shows (Figs. 3(a), 5(a), B.1(a)) and the error it reports (Fig. A.1)?",
+    "runs": 400,
+    "groups": 4000,
+    "statistics": {
+      "first_step": "mean Phi at step 1",
+      "early": "mean Phi over the panel's steps 2 to 8",
+      "late": "mean Phi over the last third of the panel's steps",
+      "level": "mean Phi over all the panel's steps"
+    },
+    "tail_share": 0.05,
+    "rule": "Random groups of five simulated runs give the distribution of each statistic for one published panel. The paper's value is outside when its two-sided tail share is below tail_share. Fig. 2 (Tupac) was the only chronological evidence used to select the best reading; this check adds the three panels and changes no earlier selection."
+  },
+  "recovery": {
+    "id": "R2",
+    "purpose": "Would a calibration of this reading over the authors' search ranges have chosen the published values?",
+    "cases": ["false_tupac_hiding", "nonrumor_justin_bieber_loving_himself"],
+    "pool_size": 512,
+    "block_size": 32,
+    "pool_note": "The first points of the authors' Sobol sequence on their ranges, five runs each. Each block of consecutive points is one small calibration with its own best point.",
+    "reference_points": 64,
+    "evaluation_runs": 40,
+    "finalists": 4,
+    "confirmation_runs": 200,
+    "near_best_noise_sds": 1.0,
+    "identified_share": 0.25,
+    "rule": "The pool's first reference_points points (a power of two, so they cover the ranges evenly), the block winners and the published point are re-run with fresh seeds. The finalists with the lowest expected error and the published point are re-run again, and the lowest is the best fit. One noise unit is the standard deviation of the five-run error at the best fit, so points within one unit are indistinguishable to a five-run calibration. not_recovered: the published point is more than near_best_noise_sds units worse than the best fit. recovered: it is within, and at most identified_share of the reference points are. not_identified: it is within, but so are more than identified_share of them, so the test cannot tell the published values from most others."
+  },
+  "independent_search": {
+    "id": "R3",
+    "purpose": "Where does the repository's own surrogate search (run_calibration_search) land when the means and standard deviations are all free, for all three cases?",
+    "bounds": {
+      "p_online_mean": [0.0, 0.2],
+      "p_online_standard_deviation": [0.0, 0.2],
+      "p_reshare_mean": [0.0, 0.2],
+      "p_reshare_standard_deviation": [0.0, 0.2],
+      "p_reject_mean": [0.0, 0.2],
+      "p_reject_standard_deviation": [0.0, 0.2]
+    },
+    "restarts": 5,
+    "initial_design_size": 24,
+    "surrogate_iterations": 72,
+    "candidate_pool_size": 256,
+    "evaluation_runs": 60
+  },
+  "profile_map": {
+    "id": "R4",
+    "purpose": "How does the error change with P_online and P_reshare around the published values, and which P_reshare would each reading need? Covers Helric, whose search ranges are unknown.",
+    "p_online_multipliers": [0.5, 1.0, 2.0],
+    "p_reshare_multipliers": [0.015625, 0.03125, 0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0],
+    "runs": 40
+  },
+  "spread_sensitivity": {
+    "id": "R5",
+    "purpose": "Does the R2 verdict for the current selection hold under other unpublished spreads?",
+    "reading": "per_view",
+    "pool_size": 256,
+    "reference_points": 64,
+    "confirmation_runs": 200
+  },
+  "table_predictions": {
+    "id": "R6",
+    "purpose": "What do equally good calibrations predict for Tables 4, 5 and 7? No tuning: the parameter sets come from R2.",
+    "rule": "Use every reading whose R2 verdict is recovered or not_identified for both cases; if there is none, use the current selection. Each runs at the published values (all three cases, published_runs paired runs) and at the near_best_points best-fitting R2 points of Tupac and Bieber (near_best_runs paired runs each).",
+    "published_runs": 20,
+    "near_best_points": 4,
+    "near_best_runs": 10
+  },
+  "reporting": {
+    "output_root": "outputs/paper2022_recovery"
+  }
+}

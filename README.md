@@ -95,7 +95,7 @@ paper provenance or make published replay eligible. Local cascade files also
 lack the sourced follower metadata needed for the paper's observed-population
 scaling. Strict execution never replaces those gaps with silent assumptions.
 
-Four explicitly labelled tracks are available:
+Seven explicitly labelled tracks are available:
 
 - `paper_literal`: fail-closed published-parameter replay. It exits with status
   code `2` while required evidence is unresolved.
@@ -126,6 +126,19 @@ Four explicitly labelled tracks are available:
   seeds; E3 is a separately labelled, target-conditioned search on Tables 4
   and 5 with Table 7 held out; E4 re-runs the best points with more runs and
   bootstrap intervals. See `experiments/paper2022/ESTIMATION_RESULTS.md`.
+- `paper_best_reading_recovery`: repeats the paper's calibration on the
+  best-reading model with each mechanism reading held fixed, and asks whether
+  the published probabilities come out as a good fit. It uses the authors' own
+  search ranges, recovered from the printed digits of Table 3, and compares
+  each reading with the paper's published chronological runs. Tables 4, 5 and
+  7 are predicted only at the end and tune nothing. See
+  `experiments/paper2022/RECOVERY_RESULTS.md`.
+- `paper_best_reading_panel_fit`: keeps Table 3's probabilities and fits the
+  rules the paper leaves out (posting probability, how long posts stay in a
+  feed, reshare unit, and each case's probability spread) to the paper's own
+  chronological runs (Figs. 3(a), 5(a) and B.1(a)), with a calibrated test of
+  which settings fit as well as the best. Tables 4, 5 and 7 are held out and
+  predicted only at the end. See `experiments/paper2022/PANEL_FIT_RESULTS.md`.
 
 Inputs transcribed from the paper are recorded as `configured_from_paper`, not
 as outcome matches. Eligible outcomes use only `blocked`, `mechanism_pass`,
@@ -152,6 +165,9 @@ python3 scripts/evaluate_paper2022_proxy_holdout.py --config configs/paper2022_p
 python3 scripts/run_paper2022_proxy_sensitivity.py --config configs/paper2022_proxy.json --estimate /path/to/proxy_estimate.json
 python3 scripts/run_paper2022_best_reading.py --config configs/paper2022_best_reading.json
 python3 scripts/run_paper2022_estimation.py --config configs/paper2022_estimation.json
+python3 scripts/run_paper2022_recovery.py --config configs/paper2022_recovery.json
+python3 scripts/run_paper2022_panel_fit.py --config configs/paper2022_panel_fit.json
+python3 scripts/posthoc_paper2022_panel_fit.py outputs/paper2022_panel_fit/RUN_ID
 ```
 
 The checked-in strict observed-data and replay commands currently return `2`
@@ -161,7 +177,8 @@ references ready observed artifacts for both main cases. Return code `0` is
 reserved for an evidence-eligible completed run and `1` indicates an execution
 error. The best-reading runner returns `0` after writing its labelled record
 and `1` on an execution error; it has no blocked state because every reading
-it uses is declared and sourced. The estimation runner behaves the same way.
+it uses is declared and sourced. The estimation, recovery and panel-fit runners
+behave the same way.
 
 ### Proxy-compatible estimation
 

@@ -39,6 +39,17 @@ paper does not report.  Their defaults reproduce the readings above exactly
   (``None`` = every post stays visible).
 * ``story_posting``: ``every_online_step`` (believers tweet the story every
   time they post) or ``once`` (an agent tweets the story at most once).
+
+Probability-spread options (``paper2022.recovery``).  The paper calibrates a
+mean and a standard deviation for each behaviour probability but prints only
+the means (Table 3).  The defaults again reproduce the readings above exactly:
+
+* ``p_online_sd``, ``p_reshare_sd``, ``p_reject_sd``: a probability's own
+  standard deviation (``None`` = ``probability_sd_ratio`` x its mean).
+* ``probability_draw``: ``per_agent`` draws each agent's probabilities once;
+  ``per_decision`` draws a fresh one for every decision.  Comparing a uniform
+  number with a fresh draw succeeds with the draw's expected value, so every
+  agent then simply uses ``clipped_normal_mean``.
 """
 
 from __future__ import annotations
@@ -90,6 +101,7 @@ _READING_CHOICES = {
     "bayes_exponent": ("conventional_negative", "literal_positive"),
     "exposure_rule": ("retweet_only", "deny_unshared_story"),
     "story_posting": ("every_online_step", "once"),
+    "probability_draw": ("per_agent", "per_decision"),
 }
 
 # Indexes into post-level post records: [time, is_story, retweets].
@@ -119,6 +131,10 @@ class Readings:
     post_probability: float = 1.0
     feed_window: Optional[int] = None
     story_posting: str = "every_online_step"
+    p_online_sd: Optional[float] = None
+    p_reshare_sd: Optional[float] = None
+    p_reject_sd: Optional[float] = None
+    probability_draw: str = "per_agent"
 
     def __post_init__(self) -> None:
         for name, choices in _READING_CHOICES.items():
@@ -142,6 +158,10 @@ class Readings:
             raise ValueError("feed_window must be None or an integer >= 1")
         if self.probability_sd_ratio < 0:
             raise ValueError("probability_sd_ratio must be non-negative")
+        for name in ("p_online_sd", "p_reshare_sd", "p_reject_sd"):
+            value = getattr(self, name)
+            if value is not None and value < 0:
+                raise ValueError("%s must be None or non-negative" % name)
         if not 0.0 <= self.verified_proportion <= 1.0:
             raise ValueError("verified_proportion must be within [0, 1]")
         if self.verified_reshare_multiplier < 0:
@@ -583,6 +603,22 @@ def initial_sharer_count(
     return max(0, min(settings.n_agents, count))
 
 
+def probability_spreads(
+    case: BestReadingCase, readings: Readings
+) -> Tuple[float, float, float]:
+    """Standard deviations of P_online, P_reshare and P_reject, in that order."""
+
+    ratio = readings.probability_sd_ratio
+    return tuple(
+        ratio * average if sd is None else sd
+        for average, sd in (
+            (case.p_online, readings.p_online_sd),
+            (case.p_reshare, readings.p_reshare_sd),
+            (case.p_reject, readings.p_reject_sd),
+        )
+    )
+
+
 def initialise_world(
     case: BestReadingCase,
     settings: SimulationSettings,
@@ -593,13 +629,19 @@ def initialise_world(
 
     rng = random.Random(world_seed)
     neighbours, follower_counts = build_network(settings, readings, rng)
-    ratio = readings.probability_sd_ratio
+    online_sd, reshare_sd, reject_sd = probability_spreads(case, readings)
+    redraw = readings.probability_draw == "per_decision"
     agents = []
     for agent_id in range(settings.n_agents):
         belief = rng.random()
-        p_online = _clipped_normal(case.p_online, ratio * case.p_online, rng)
-        p_reshare = _clipped_normal(case.p_reshare, ratio * case.p_reshare, rng)
-        p_reject = _clipped_normal(case.p_reject, ratio * case.p_reject, rng)
+        if redraw:
+            p_online = clipped_normal_mean(case.p_online, online_sd)
+            p_reshare = clipped_normal_mean(case.p_reshare, reshare_sd)
+            p_reject = clipped_normal_mean(case.p_reject, reject_sd)
+        else:
+            p_online = _clipped_normal(case.p_online, online_sd, rng)
+            p_reshare = _clipped_normal(case.p_reshare, reshare_sd, rng)
+            p_reject = _clipped_normal(case.p_reject, reject_sd, rng)
         verified = rng.random() < readings.verified_proportion
         agents.append(
             Agent(
@@ -901,6 +943,28 @@ def _clipped_normal(average: float, sd: float, rng: random.Random) -> float:
     if sd <= 0:
         return average
     return min(1.0, max(0.0, rng.gauss(average, sd)))
+
+
+def clipped_normal_mean(average: float, sd: float) -> float:
+    """Expected value of Normal(average, sd) clipped to [0, 1]."""
+
+    if sd <= 0:
+        return average
+    low, high = -average / sd, (1.0 - average) / sd
+    inside = _normal_cdf(high) - _normal_cdf(low)
+    return (
+        average * inside
+        + sd * (_normal_pdf(low) - _normal_pdf(high))
+        + (1.0 - _normal_cdf(high))
+    )
+
+
+def _normal_pdf(value: float) -> float:
+    return math.exp(-0.5 * value * value) / math.sqrt(2.0 * math.pi)
+
+
+def _normal_cdf(value: float) -> float:
+    return 0.5 * (1.0 + math.erf(value / math.sqrt(2.0)))
 
 
 def derive_seed(*parts: Any) -> int:
