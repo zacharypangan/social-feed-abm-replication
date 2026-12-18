@@ -17,7 +17,8 @@ changing its probability law:
 Runs are equal in distribution to ``simulate_feed``, not draw for draw; the
 tests compare the two.  Sets of agents are integers used as bit masks.
 Networks come from a fixed, seeded bank, because building one costs more than
-a run.  Readings outside the reduction are refused.
+a run.  When the chronological feed draws on the whole network
+(``feed_pool``), every agent's sources are all other agents.  Readings outside the reduction are refused.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from functools import lru_cache
 from typing import List, Tuple
 
 from .best_reading import (
+    WHOLE_NETWORK_FEEDS,
     BestReadingCase,
     Readings,
     SimulationSettings,
@@ -76,6 +78,24 @@ def network_masks(
     rng = random.Random(derive_seed(bank_seed, "network_bank", index))
     sources, _ = build_network(settings, Readings(network=network), rng)
     return tuple(sum(1 << source for source in agent_sources) for agent_sources in sources)
+
+
+@lru_cache(maxsize=None)
+def whole_network_masks(n_agents: int) -> Tuple[int, ...]:
+    """Feed sources when feeds draw on every other agent, as bit masks."""
+
+    everyone = (1 << n_agents) - 1
+    return tuple(everyone ^ (1 << agent) for agent in range(n_agents))
+
+
+def chronological_sources(
+    settings: SimulationSettings, readings: Readings, bank_seed: int, index: int
+) -> Tuple[int, ...]:
+    """Chronological feed sources of every agent under ``readings.feed_pool``."""
+
+    if "chronological" in WHOLE_NETWORK_FEEDS[readings.feed_pool]:
+        return whole_network_masks(settings.n_agents)
+    return network_masks(settings, readings.network, bank_seed, index)
 
 
 def story_places(
@@ -280,8 +300,8 @@ def chronological_runs(task: ChronologicalTask) -> List[List[float]]:
     series = []
     for run_index in range(first_run, first_run + n_runs):
         rng = random.Random(derive_seed(base_seed, case.case_name, run_index, "chronological"))
-        neighbours = network_masks(
-            settings, readings.network, bank_seed, rng.randrange(NETWORK_BANK_SIZE)
+        neighbours = chronological_sources(
+            settings, readings, bank_seed, rng.randrange(NETWORK_BANK_SIZE)
         )
         counts = story_tweet_counts(case, settings, readings, neighbours, rng)
         series.append([count / denominator for count in counts])
