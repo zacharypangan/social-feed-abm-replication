@@ -102,6 +102,11 @@ Timing: the fast simulator takes about 0.1 s per run at 1,000 agents and
   predictions were committed first, it is left as a recorded miss rather
   than edited.
 - Block B and the W-verdict evaluation script are not written yet.
+- `.gitignore` ignores `__pycache__/`, but its later `!src/**` and
+  `!tests/**` lines re-include bytecode caches, so they show as untracked
+  after a test run. I deleted the caches and did not change `.gitignore`.
+  Adding `src/**/__pycache__/` and `tests/**/__pycache__/` after those
+  lines would fix it.
 
 ### Next
 
