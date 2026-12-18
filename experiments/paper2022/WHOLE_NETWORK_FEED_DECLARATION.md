@@ -373,9 +373,64 @@ to run" may change after a pilot.
 
 ## How to run
 
-To be completed after the implementation and a timing pilot. It will give
-the exact commands for block A, the feed-fill and table-change measures,
-block B and the W verdicts, with resource settings for a batch scheduler.
+Filled in on 2026-12-19 after the implementation (commit `c09785c`) and two
+timing pilots (`HOLIDAY_LOG.md`). Run from the repository root on a clean
+checkout of the branch, with the cascade trees named in
+`configs/paper2022_best_reading.json` in place. Every step only creates new
+files.
+
+1. **Block A** (the declared test):
+
+   ```bash
+   python3 scripts/run_paper2022_panel_fit.py --config configs/paper2022_whole_network_feed.json --workers 16
+   ```
+
+   It prints `run directory: outputs/paper2022_whole_network_feed/<RUN_ID>`.
+   Results do not depend on `--workers`.
+
+2. **Feed fill and 300-run table changes** at block A's best fit (criteria 4
+   and 5), with the script's default settings (10 fill runs, 300 table runs):
+
+   ```bash
+   python3 scripts/posthoc_paper2022_panel_fit.py outputs/paper2022_whole_network_feed/<RUN_ID> --workers 16
+   ```
+
+   The script calls these checks post hoc because it was written for the
+   panel fit. For this test they are declared measures.
+
+3. **W verdicts and block B.** A small evaluation script (planned name
+   `scripts/evaluate_paper2022_whole_network_feed.py`) will read block A's
+   results and run block B. Its command will be added here when it exists.
+   It must use exactly the rules above.
+
+Resources, estimated from the pilots (fast simulator about 0.1 s per run
+at 1,000 agents and 0.4 to 0.5 s at Helric's 2,000; full simulator up to
+0.7 s per feed run at 1,000 agents and 4.4 s at 2,000 with the latest-post
+window). Block A needs about 30 to 40 CPU-hours, mostly F1 on Helric, so
+about 2 to 3 hours on 16 cores. Step 2 needs about 3 CPU-hours. The code
+is pure Python with no GPU use. Memory was not measured; the request below
+leaves a wide margin. A Slurm job:
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=wn-feed-block-a
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=16G
+#SBATCH --time=12:00:00
+#SBATCH --output=wn-feed-%j.log
+set -euo pipefail
+cd "$SLURM_SUBMIT_DIR"
+python3 -m unittest discover -s tests
+python3 scripts/run_paper2022_panel_fit.py --config configs/paper2022_whole_network_feed.json --workers "$SLURM_CPUS_PER_TASK" | tee block_a.txt
+RUN_DIR=$(sed -n 's/^run directory: //p' block_a.txt)
+python3 scripts/posthoc_paper2022_panel_fit.py "$RUN_DIR" --workers "$SLURM_CPUS_PER_TASK"
+```
+
+Two existing tests (`test_paper2022_estimation` default hashes and
+`test_paper2022_proxy_golden`) already failed in the pilot sandbox on the
+unchanged code (see `HOLIDAY_LOG.md`). If they fail on the workstation too,
+drop the `unittest` line or run the paper2022 tests one by one, and record
+which tests failed.
 
 ## Deviations
 
