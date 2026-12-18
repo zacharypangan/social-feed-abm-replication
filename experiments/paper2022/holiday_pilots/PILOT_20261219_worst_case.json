@@ -1,0 +1,42 @@
+{
+ "label": "PILOT",
+ "git": "c09785c",
+ "rows": [
+  {
+   "case": "false_tupac_hiding",
+   "n_agents": 1000,
+   "window": null,
+   "q": 1.0,
+   "fast_s_per_run": 0.09607219696044922,
+   "full_s_per_feed_run": 0.7194443941116333,
+   "fast_mean_phi": 9.2085
+  },
+  {
+   "case": "false_tupac_hiding",
+   "n_agents": 1000,
+   "window": 8,
+   "q": 0.5,
+   "fast_s_per_run": 0.09895057678222656,
+   "full_s_per_feed_run": 0.4662967920303345,
+   "fast_mean_phi": 5.5475
+  },
+  {
+   "case": "false_helric_fredou",
+   "n_agents": 2000,
+   "window": null,
+   "q": 1.0,
+   "fast_s_per_run": 0.4209723949432373,
+   "full_s_per_feed_run": 4.384665012359619,
+   "fast_mean_phi": 6.352125
+  },
+  {
+   "case": "false_helric_fredou",
+   "n_agents": 2000,
+   "window": 8,
+   "q": 0.5,
+   "fast_s_per_run": 0.5029133796691895,
+   "full_s_per_feed_run": 2.587488055229187,
+   "fast_mean_phi": 3.974
+  }
+ ]
+}
