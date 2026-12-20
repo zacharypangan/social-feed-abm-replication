@@ -115,3 +115,90 @@ Timing: the fast simulator takes about 0.1 s per run at 1,000 agents and
   no-effect model. Add its command to "How to run", with tests.
 - Then stage 4: more tests, and the `python3 -m unittest discover` import
   error for `src/social_feed_abm/paper2022/proxy` if it is safe to fix.
+
+## 2026-12-21 (run 2)
+
+### Done
+
+- **Evaluation script** (`65a6c7e`):
+  `scripts/evaluate_paper2022_whole_network_feed.py`. From a block A run
+  directory and its post-hoc file it judges the panels gate, the held-out
+  rule, the table error against the no-effect model, and W1 to W4. With
+  `--block-b` it simulates block B as declared (300 runs, seed 20221220)
+  and judges the held-out rule, WB1 and WB2. Any other run count or seed is
+  labelled PILOT. It refuses a block A run whose stored F5 verdict differs
+  from the one it re-derives.
+- **Tests**: `tests/test_paper2022_whole_network_evaluation.py` (16 tests,
+  synthetic summaries with exact relative changes, plus a one-run PILOT
+  command check). Three planted slips (W3 threshold 0.85; WB2 without the
+  "random cells" condition; random cells kept in that condition) each fail
+  one test.
+- **"How to run" step 3** of the declaration now gives the command, and
+  the Slurm job calls the script. No other section changed.
+- **Stage 4, import error** (`441c0d4`): `python3 -m unittest discover` from
+  the repository root imports `src.social_feed_abm.paper2022.proxy` (because
+  `src/__init__.py` exists), where `proxy/data.py`'s absolute
+  `from social_feed_abm.acl2017 import ...` failed. It is now a relative
+  import, which resolves to the same module in normal use. A new test
+  (`tests/test_discovery_imports.py`) fails without the fix and passes with
+  it.
+
+### PILOT: block B, 60 runs, pilot-only seed 7701 (not the declared run)
+
+`holiday_pilots/PILOT_20261221_block_b.json`. Phi_avg change against the
+chronological feed (paper in brackets):
+
+| Case | Popularity | Random | Belief |
+| --- | ---: | ---: | ---: |
+| Tupac | +40.0 (+6.04) | +39.9 (-0.04) | +0.12 (+1.42) |
+| Bieber | +17.8 (+6.15) | +17.7 (-0.37) | -0.15 (+0.63) |
+| Helric | +66.4 (+1.23) | +67.0 (-0.43) | +0.12 (+0.52) |
+
+Held-out rule: fails (10 of 24 cells match in direction; popularity tops
+Phi_avg in 2 of 3 cases). Table error 2.04 against 0.73 for the no-effect
+model. WB1 holds; WB2 does not (even without the random feed, the rule
+fails on direction).
+
+### Inference from the pilot (not evidence; the declared runs decide)
+
+- Popularity and random feeds give almost the same spread when both draw on
+  the whole network. A whole-network feed at the followed-pool fit holds
+  about 44 to 100 posts and agents read about 40, so both rankings show
+  most of the same posts, and nearly every online agent sees the story.
+  Ranking still changes little; the pool size alone drives the rise.
+- The paper's random feed is close to the chronological one (-0.04 to
+  -0.43), while its popularity feed is far above. That pattern fits a
+  random feed drawing on the same pool as the chronological feed, and a
+  popularity feed that is either larger or ranked over a pool much bigger
+  than agents read. Block B, as declared, cannot produce it.
+- Together with run 1's pilot (block A's chronological spread at 20 to 210
+  times the paper's level), whole-network feeds look unlikely to explain
+  the tables under per-item reshares. Per-view settings are still untried.
+
+### Checks
+
+- `python3 scripts/check_repo.py`: passes.
+- `python3 -m unittest discover -s tests`: 330 tests, the same 2
+  pre-existing golden-hash failures as in run 1, nothing new. Top-level
+  `python3 -m unittest discover` now gives the same result, with no import
+  error.
+- `git diff 096c7e8 -- configs data tests/fixtures` shows only the new
+  whole-network config; no hashed config or evidence file changed.
+
+### Unsure / for review
+
+- The script's docstring records how it reads three phrases of the
+  declared rules (pooled views for W3 and W4, W4 only for a per-view fit,
+  and "because of the random cells" for WB2). They were fixed before any
+  block A or block B run, but they are my readings of the text.
+- Block B seeds each case with `derive_seed(20221220, "block_b", case)`.
+  The declaration gives the seed but not the derivation.
+- The resource line for block B (about 18 CPU-minutes) is scaled from the
+  60-run pilot.
+
+### Next
+
+- Stages 1 to 4 are done. Possible small follow-ups: a per-view timing or
+  spread pilot (reduced, PILOT-labelled) to show whether W4's branch is
+  plausible, and the `.gitignore` bytecode-cache gap noted in run 1 (left
+  for review, since it changes a repository-wide file).

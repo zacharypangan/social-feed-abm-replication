@@ -398,10 +398,21 @@ files.
    The script calls these checks post hoc because it was written for the
    panel fit. For this test they are declared measures.
 
-3. **W verdicts and block B.** A small evaluation script (planned name
-   `scripts/evaluate_paper2022_whole_network_feed.py`) will read block A's
-   results and run block B. Its command will be added here when it exists.
-   It must use exactly the rules above.
+3. **W verdicts and block B** (added 2026-12-21, commit `65a6c7e`). The
+   script reads block A's `results.json` and `<RUN_ID>_posthoc.json`, and
+   simulates block B with the settings above (300 runs, seed 20221220):
+
+   ```bash
+   python3 scripts/evaluate_paper2022_whole_network_feed.py --block-a outputs/paper2022_whole_network_feed/<RUN_ID> --block-b --workers 16
+   ```
+
+   It writes `outputs/paper2022_whole_network_feed/evaluation_<UTC time>.json`
+   and prints the outcome, W1 to W4, and block B's held-out verdict, WB1 and
+   WB2. Its docstring writes down how it reads three phrases of the rules
+   above (pooled views for W3 and W4; W4 not applicable to a per-item fit;
+   "because of the random cells" in WB2). Block B takes about 18 CPU-minutes
+   (a 60-run pilot took 3.5 CPU-minutes). Any other run count or seed is
+   labelled PILOT.
 
 Resources, estimated from the pilots (fast simulator about 0.1 s per run
 at 1,000 agents and 0.4 to 0.5 s at Helric's 2,000; full simulator up to
@@ -424,6 +435,7 @@ python3 -m unittest discover -s tests
 python3 scripts/run_paper2022_panel_fit.py --config configs/paper2022_whole_network_feed.json --workers "$SLURM_CPUS_PER_TASK" | tee block_a.txt
 RUN_DIR=$(sed -n 's/^run directory: //p' block_a.txt)
 python3 scripts/posthoc_paper2022_panel_fit.py "$RUN_DIR" --workers "$SLURM_CPUS_PER_TASK"
+python3 scripts/evaluate_paper2022_whole_network_feed.py --block-a "$RUN_DIR" --block-b --workers "$SLURM_CPUS_PER_TASK"
 ```
 
 Two existing tests (`test_paper2022_estimation` default hashes and

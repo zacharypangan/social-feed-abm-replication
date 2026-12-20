@@ -11,3 +11,14 @@ python3 experiments/paper2022/holiday_pilots/pilot_worst.py c09785c PILOT_worst_
 ```
 
 The first argument is only written into the output as a label.
+
+`PILOT_20261221_block_b.json` (commit `441c0d4`, 4-core sandbox, about 3.5
+CPU-minutes) is block B with 60 runs per case and feed and the pilot-only
+seed 7701, so it previews none of the declared block B runs:
+
+```bash
+python3 scripts/evaluate_paper2022_whole_network_feed.py --block-b --block-b-runs 60 --block-b-seed 7701 --workers 4 --output-root experiments/paper2022/holiday_pilots
+```
+
+The script names its output `PILOT_evaluation_<UTC time>.json`; the file was
+renamed afterwards.
