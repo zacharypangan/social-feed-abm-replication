@@ -22,3 +22,21 @@ python3 scripts/evaluate_paper2022_whole_network_feed.py --block-b --block-b-run
 
 The script names its output `PILOT_evaluation_<UTC time>.json`; the file was
 renamed afterwards.
+
+Per-view pilots (2026-12-23, 4-core sandbox, scripts run from the working
+tree on top of commit `a5fdbc2`, which is the `git` label in both files):
+
+```bash
+python3 experiments/paper2022/holiday_pilots/pilot_per_view.py a5fdbc2 PILOT_per_view.json
+python3 experiments/paper2022/holiday_pilots/pilot_per_view_tables.py a5fdbc2 PILOT_per_view_tables.json
+```
+
+`PILOT_20261223_per_view.json` (about 20 CPU-seconds): fast chronological
+spread under per-view reshares, followed and whole-network pools, windows 1,
+2 and latest, posting 0.03, 0.25 and 1, Tupac and Bieber, 40 runs each, seeds
+7801/7802. `PILOT_20261223_per_view_tables.json` (about 19 CPU-minutes): the
+Tables 4/5/7 scorecard with all four feeds on the whole network, per view, at
+two hand-picked settings (window 2 with posting 0.25; latest post with
+posting 0.03), block B's spread ratios, 30 runs, seed 7901. Neither is a fit:
+no panel likelihood is computed, and the settings were chosen by eye from the
+first pilot.

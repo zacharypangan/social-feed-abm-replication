@@ -202,3 +202,88 @@ fails on direction).
   spread pilot (reduced, PILOT-labelled) to show whether W4's branch is
   plausible, and the `.gitignore` bytecode-cache gap noted in run 1 (left
   for review, since it changes a repository-wide file).
+
+## 2026-12-23 (run 3)
+
+### Done
+
+- Stages 1 to 4 were already complete. This run did the optional follow-up
+  named in run 2: two reduced per-view pilots, labelled PILOT, in
+  `holiday_pilots/` (`pilot_per_view.py`, `pilot_per_view_tables.py`, their
+  JSON outputs, and commands in `holiday_pilots/README.md`). No source,
+  test, config or declaration file changed.
+
+### PILOT 1: per-view chronological spread (40 runs per setting)
+
+Mean Phi over all steps, fast simulator. Paper levels: Tupac 0.059, Bieber
+0.196.
+
+| Pool | Window | Posting | Tupac | Bieber (spread 2) |
+| --- | --- | ---: | ---: | ---: |
+| followed | 2 | 0.25 | 0.036 | 0.042 |
+| followed | latest | 0.03 | 0.068 | 0.191 |
+| whole network | 1 | 0.25 | 0.033 | 0.033 |
+| whole network | 2 | 0.03 | 0.027 | 0.137 |
+| whole network | 2 | 0.25 | 0.039 | 0.081 |
+| whole network | 2 | 1 | 0.103 | 0.125 |
+| whole network | latest | 0.03 | 0.056 | 0.255 |
+| whole network | latest | 1 | 0.103 | 0.119 |
+
+(Full grid in `PILOT_20261223_per_view.json`.) Unlike per item (run 1:
+20 to 210 times the paper's level), per-view spread on the whole network
+stays at the paper's order of magnitude, and is close to the followed-pool
+per-view values.
+
+### PILOT 2: Tables 4/5/7 under per-view, whole-network feeds (30 runs)
+
+| Setting | Direction matches | Popularity top (cases) | Table error (no-effect 0.73) | Held-out rule |
+| --- | ---: | ---: | ---: | --- |
+| window 2, posting 0.25 | 12 of 24 | 0 of 3 | 0.71 | fails |
+| latest post, posting 0.03 | 13 of 24 | 1 of 3 | 0.65 | fails |
+
+Phi_avg changes against the chronological feed: at window 2 all feeds are
+within -4% to +36% of chronological; at the latest-post window popularity,
+random and belief all rise by +54% to +132% together, so the three
+non-chronological feeds still barely differ from each other.
+
+### Inference from the pilots (not evidence; the declared runs decide)
+
+- Block A's search may well land on a per-view mechanism, since per-item
+  whole-network settings looked far too contagious in run 1 while per view
+  reaches the panels' levels. If so, W2 and W3 would not apply in the way
+  written and W4 decides. In these two hand-picked settings popularity tops
+  Phi_avg in at most one case, so W4 looks unlikely to hold, but neither
+  setting is a fitted one.
+- Neither setting passes the held-out rule, though both beat the no-effect
+  model slightly on table error. Ranking still separates the
+  non-chronological feeds very little; at the latest-post window the gap is
+  between chronological and everything else, which suggests the
+  chronological feed's own rule (latest post per agent) differs from how
+  the other feeds pick candidates there, not that ranking matters. I did
+  not check this in the code.
+- Overall the pilots point the same way as runs 1 and 2: a whole-network
+  pool alone does not seem to produce the paper's popularity-led pattern.
+
+### Checks
+
+- `python3 scripts/check_repo.py`: passes.
+- `python3 -m unittest discover -s tests`: 330 tests, the same 2
+  pre-existing golden-hash failures as runs 1 and 2
+  (`test_defaults_reproduce_recorded_runs`,
+  `test_paper2022_proxy_golden`), nothing new. Pushed on the same basis as
+  before; neither golden value was edited.
+- No hashed config or evidence file changed.
+
+### Unsure / for review
+
+- `pilot_per_view_tables.py` reuses the evaluation script by replacing its
+  module-level `BLOCK_B` settings at run time. That is fine for a pilot but
+  is not how the declared run is invoked.
+- Block B's spread ratios were reused for the per-view table pilot; a real
+  per-view fit would pick its own.
+
+### Next
+
+- Nothing substantive is left that fits this sandbox: the declared block A
+  and block B runs need the workstation. Later runs should only re-check
+  the branch and log that nothing is left, unless review feedback appears.
