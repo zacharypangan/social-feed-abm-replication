@@ -287,3 +287,38 @@ non-chronological feeds still barely differ from each other.
 - Nothing substantive is left that fits this sandbox: the declared block A
   and block B runs need the workstation. Later runs should only re-check
   the branch and log that nothing is left, unless review feedback appears.
+
+## 2026-12-25 (run 4)
+
+### Done
+
+- Checked the branch, PR #3 and PR #2: no review comments, and the PR #2
+  base has not moved (`096c7e8`). No source, test, config or declaration
+  file changed in this run.
+- Followed up the code question that run 3 left open (read-only check of
+  `best_reading.py`, `feed_candidates` and `_curate`). Run 3 guessed that the
+  chronological feed picks candidates by its own rule at the latest-post
+  window. **That guess was wrong.** Every feed takes its candidates from
+  the same `feed_candidates` call. With no window, those are all posts (per
+  item) or each source's latest post (`neighbour_latest_post`), whatever
+  their age. Only the chronological feed then sorts by time. Popularity,
+  random and belief ignore age, so they can show posts from many steps
+  back. The gap run 3 saw between chronological and every other feed is
+  therefore a difference in ranking: recency against rankings that ignore
+  age, over a pool that holds old posts. It is not a difference in the
+  candidate rule. This is inference from reading the code and was not
+  tested by a new run.
+
+### Checks
+
+- `python3 scripts/check_repo.py`: passes.
+- `python3 -m unittest discover -s tests`: 330 tests, the same 2
+  pre-existing golden-hash failures as runs 1 to 3
+  (`test_defaults_reproduce_recorded_runs`,
+  `test_preprocess_fit_forecast_and_four_feed_sensitivity`), nothing new.
+  Neither golden value was edited.
+
+### Next
+
+- Nothing substantive is left that fits this sandbox. The declared block A
+  and block B runs need the workstation.
