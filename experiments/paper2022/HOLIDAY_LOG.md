@@ -322,3 +322,7 @@ non-chronological feeds still barely differ from each other.
 
 - Nothing substantive is left that fits this sandbox. The declared block A
   and block B runs need the workstation.
+
+## 2026-12-27 (run 5)
+
+- Nothing useful left to do in this sandbox: no review comments on PR #3, PR #2 base unchanged (`096c7e8`), checks as in run 4 (`check_repo.py` passes; 330 tests, the same 2 pre-existing golden-hash failures); the declared block A and block B runs still need the workstation.
