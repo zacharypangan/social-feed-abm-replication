@@ -245,22 +245,14 @@ def table_changes(
 def _feed_size(
     agents: Sequence[best_reading.Agent],
     viewer: best_reading.Agent,
+    feed: str,
     readings: best_reading.Readings,
     post_level: bool,
     timestep: Optional[int],
 ) -> int:
-    """How many items ``best_reading._curate`` could choose from (same rule)."""
+    """How many items ``best_reading._curate`` could choose from (its own rule)."""
 
-    window = readings.feed_window
-    if post_level:
-        return sum(
-            1
-            for author in viewer.neighbours
-            for post in agents[author].posts
-            if window is None or post[best_reading._TIME] > timestep - window
-        )
-    cutoff = -1 if window is None else max(-1, timestep - window)
-    return sum(1 for author in viewer.neighbours if agents[author].last_post_time > cutoff)
+    return len(best_reading.feed_candidates(agents, viewer, feed, readings, post_level, timestep))
 
 
 def feed_fill(study: runner.Study, results: Mapping[str, Any], n_runs: int) -> Dict[str, Any]:
@@ -272,7 +264,7 @@ def feed_fill(study: runner.Study, results: Mapping[str, Any], n_runs: int) -> D
 
     def counted(agents, viewer, feed, n_posts, readings, rng, post_level, timestep=None):
         if n_posts > 0:
-            views.append((_feed_size(agents, viewer, readings, post_level, timestep), n_posts))
+            views.append((_feed_size(agents, viewer, feed, readings, post_level, timestep), n_posts))
         return original(agents, viewer, feed, n_posts, readings, rng, post_level, timestep)
 
     fill = {}  # type: Dict[str, Any]

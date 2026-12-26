@@ -1,0 +1,1044 @@
+{
+ "label": "PILOT",
+ "git": "a5fdbc2",
+ "runs": 30,
+ "seed": 7901,
+ "settings": [
+  {
+   "mechanism": {
+    "reshare_unit": "per_view",
+    "feed_window": 2,
+    "story_posting": "every_online_step",
+    "post_probability": 0.25
+   },
+   "feed_pool": "whole_network",
+   "held_out_verdict": "fails",
+   "scorecard": {
+    "scored_cells": 24,
+    "direction_matches": 12,
+    "magnitude_matches": 8,
+    "phi_avg_order_matches": 0,
+    "phi_avg_top_feed_matches": 0,
+    "phi_avg_order_cases": 3,
+    "purity_extremes_matches": 0,
+    "purity_extremes_cases": 2
+   },
+   "table_error": {
+    "scored_cells": 24,
+    "simulated": 0.7068594008451449,
+    "no_effect": 0.7318198872992879,
+    "below_no_effect": true
+   },
+   "phi_avg_change": {
+    "false_tupac_hiding": {
+     "popularity": -0.018957345971563944,
+     "random": -0.04170616113744074,
+     "belief": -0.0028436018957345996
+    },
+    "nonrumor_justin_bieber_loving_himself": {
+     "popularity": 0.1969519343493552,
+     "random": 0.17116060961313023,
+     "belief": 0.35756154747948427
+    },
+    "false_helric_fredou": {
+     "popularity": 0.034220532319391664,
+     "random": 0.04638783269961973,
+     "belief": -0.013688212927756665
+    }
+   },
+   "summaries": [
+    {
+     "case": "false_tupac_hiding",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.043958333333333335,
+       "phi_max": 0.7,
+       "belief_purity_avg": 0.6536376958056656
+      },
+      "popularity": {
+       "phi_avg": 0.043125000000000004,
+       "phi_max": 0.7,
+       "belief_purity_avg": 0.6538441923562666
+      },
+      "belief": {
+       "phi_avg": 0.043833333333333335,
+       "phi_max": 0.7,
+       "belief_purity_avg": 0.7294221028813984
+      },
+      "random": {
+       "phi_avg": 0.042125,
+       "phi_max": 0.7,
+       "belief_purity_avg": 0.6533514455987552
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 11.666666666666666,
+      "popularity": 12.133333333333333,
+      "belief": 11.533333333333333,
+      "random": 10.8
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": -0.018957345971563944,
+       "paper_target": 6.04,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -1.9707475103806484,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 1.11,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.7466879474879753,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.0003159189745727328,
+       "paper_target": -0.1,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.10567638474050735,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": -0.0028436018957345996,
+       "paper_target": 1.42,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.8866151927811068,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.11,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.10436001532424286,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.11594252834870847,
+       "paper_target": 0.32,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.16793237186064494,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": -0.04170616113744074,
+       "paper_target": -0.04,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.001778832369440278,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.00043793405543644744,
+       "paper_target": -0.07,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.07213266285827481,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "chronological",
+       "belief",
+       "popularity",
+       "random"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": false,
+      "purity_order_actual": [
+       "belief",
+       "popularity",
+       "chronological",
+       "random"
+      ],
+      "purity_order_paper": [
+       "belief",
+       "chronological",
+       "random",
+       "popularity"
+      ],
+      "purity_extremes_match": false
+     }
+    },
+    {
+     "case": "nonrumor_justin_bieber_loving_himself",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.07108333333333333,
+       "phi_max": 0.5633333333333334,
+       "belief_purity_avg": 0.6402592102371678
+      },
+      "popularity": {
+       "phi_avg": 0.08508333333333333,
+       "phi_max": 0.5966666666666667,
+       "belief_purity_avg": 0.6423056638017626
+      },
+      "belief": {
+       "phi_avg": 0.0965,
+       "phi_max": 0.6233333333333333,
+       "belief_purity_avg": 0.7142913461662909
+      },
+      "random": {
+       "phi_avg": 0.08325,
+       "phi_max": 0.5866666666666667,
+       "belief_purity_avg": 0.6429467967654872
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 11.866666666666667,
+      "popularity": 13.1,
+      "belief": 14.866666666666667,
+      "random": 13.5
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": 0.1969519343493552,
+       "paper_target": 6.15,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -1.78733408603293,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": 0.05917159763313608,
+       "paper_target": 2.44,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -1.1779843804676253,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.0031962891464485245,
+       "paper_target": -0.35,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.433974107965434,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": 0.35756154747948427,
+       "paper_target": 0.63,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.18288990417740947,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": 0.10650887573964486,
+       "paper_target": 0.1,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.005899722127188103,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.11562838104538899,
+       "paper_target": 0.58,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.3480070304286808,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": 0.17116060961313023,
+       "paper_target": -0.37,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.6200306907534331,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": 0.041420118343195235,
+       "paper_target": -0.37,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.502620739711637,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.0041976538335525134,
+       "paper_target": 0.01,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.005761462591191083,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "belief",
+       "popularity",
+       "random",
+       "chronological"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": false,
+      "purity_order_actual": [
+       "belief",
+       "random",
+       "popularity",
+       "chronological"
+      ],
+      "purity_order_paper": [
+       "belief",
+       "random",
+       "chronological",
+       "popularity"
+      ],
+      "purity_extremes_match": false
+     }
+    },
+    {
+     "case": "false_helric_fredou",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.027395833333333335,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.6531133569476474
+      },
+      "popularity": {
+       "phi_avg": 0.028333333333333335,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.6522193506019592
+      },
+      "belief": {
+       "phi_avg": 0.027020833333333334,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.8213954092040646
+      },
+      "random": {
+       "phi_avg": 0.028666666666666667,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.6526531565022682
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 14.933333333333334,
+      "popularity": 15.8,
+      "belief": 15.266666666666667,
+      "random": 16
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": 0.034220532319391664,
+       "paper_target": 1.23,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": -0.7683535513537947,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.0013688379454775256,
+       "paper_target": 0.31,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.2713969128730153,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": -0.013688212927756665,
+       "paper_target": 0.52,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": -0.4324930951536061,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.2576613239742798,
+       "paper_target": 0.94,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.43343406886909913,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": 0.04638783269961973,
+       "paper_target": -0.43,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.607462992034965,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.000704625683250402,
+       "paper_target": 0.47,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.3859672748392486,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "random",
+       "popularity",
+       "chronological",
+       "belief"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": false
+     }
+    }
+   ]
+  },
+  {
+   "mechanism": {
+    "reshare_unit": "per_view",
+    "feed_window": null,
+    "story_posting": "every_online_step",
+    "post_probability": 0.03
+   },
+   "feed_pool": "whole_network",
+   "held_out_verdict": "fails",
+   "scorecard": {
+    "scored_cells": 24,
+    "direction_matches": 13,
+    "magnitude_matches": 10,
+    "phi_avg_order_matches": 0,
+    "phi_avg_top_feed_matches": 1,
+    "phi_avg_order_cases": 3,
+    "purity_extremes_matches": 1,
+    "purity_extremes_cases": 2
+   },
+   "table_error": {
+    "scored_cells": 24,
+    "simulated": 0.6467363074625668,
+    "no_effect": 0.7318198872992879,
+    "below_no_effect": true
+   },
+   "phi_avg_change": {
+    "false_tupac_hiding": {
+     "popularity": 1.3092463092463096,
+     "random": 1.2843822843822843,
+     "belief": 1.2268842268842268
+    },
+    "nonrumor_justin_bieber_loving_himself": {
+     "popularity": 0.5446752390372568,
+     "random": 0.5601714474118032,
+     "belief": 0.5581932080448399
+    },
+    "false_helric_fredou": {
+     "popularity": 1.1335149863760219,
+     "random": 1.320617620345141,
+     "belief": 1.3169845594913716
+    }
+   },
+   "summaries": [
+    {
+     "case": "false_tupac_hiding",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.053625,
+       "phi_max": 0.7166666666666667,
+       "belief_purity_avg": 0.6548575872862012
+      },
+      "popularity": {
+       "phi_avg": 0.12383333333333334,
+       "phi_max": 0.7133333333333333,
+       "belief_purity_avg": 0.6571857669148327
+      },
+      "belief": {
+       "phi_avg": 0.11941666666666667,
+       "phi_max": 0.7,
+       "belief_purity_avg": 0.9046513028588189
+      },
+      "random": {
+       "phi_avg": 0.1225,
+       "phi_max": 0.7066666666666667,
+       "belief_purity_avg": 0.6524443796337427
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 32.266666666666666,
+      "popularity": 80.13333333333334,
+      "belief": 77.03333333333333,
+      "random": 78.76666666666667
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": 1.3092463092463096,
+       "paper_target": 6.04,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -1.1146869719284278,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": -0.004651162790697782,
+       "paper_target": 1.11,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.7513499605937867,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.00355524571117765,
+       "paper_target": -0.1,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.10890945642230791,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": 1.2268842268842268,
+       "paper_target": 1.42,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.0831641393766045,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": -0.023255813953488445,
+       "paper_target": 0.11,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.12789051273443702,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.3814473870689795,
+       "paper_target": 0.32,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.04550004414107195,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": 1.2843822843822843,
+       "paper_target": -0.04,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.8669176472568557,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": -0.013953488372093035,
+       "paper_target": 0.0,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": -0.014051753455650302,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.003685087718780424,
+       "paper_target": -0.07,
+       "paper_table": "4",
+       "scored": true,
+       "log_error": 0.06887879845306209,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "popularity",
+       "random",
+       "belief",
+       "chronological"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": true,
+      "purity_order_actual": [
+       "belief",
+       "popularity",
+       "chronological",
+       "random"
+      ],
+      "purity_order_paper": [
+       "belief",
+       "chronological",
+       "random",
+       "popularity"
+      ],
+      "purity_extremes_match": false
+     }
+    },
+    {
+     "case": "nonrumor_justin_bieber_loving_himself",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.25275000000000003,
+       "phi_max": 1.0366666666666666,
+       "belief_purity_avg": 0.6486133424469193
+      },
+      "popularity": {
+       "phi_avg": 0.3904166666666667,
+       "phi_max": 0.9666666666666667,
+       "belief_purity_avg": 0.6385863063495919
+      },
+      "belief": {
+       "phi_avg": 0.3938333333333333,
+       "phi_max": 1.0066666666666666,
+       "belief_purity_avg": 0.8636277958604712
+      },
+      "random": {
+       "phi_avg": 0.3943333333333333,
+       "phi_max": 1.0133333333333334,
+       "belief_purity_avg": 0.641824032638121
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 67,
+      "popularity": 111.16666666666667,
+      "belief": 111.73333333333333,
+      "random": 112.36666666666666
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": 0.5446752390372568,
+       "paper_target": 6.15,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -1.5322986697219747,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": -0.06752411575562696,
+       "paper_target": 2.44,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -1.3053834605840213,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.015459188766453634,
+       "paper_target": -0.35,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.41520298809724765,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": 0.5581932080448399,
+       "paper_target": 0.63,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.04505306476039911,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": -0.028938906752411602,
+       "paper_target": 0.1,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.12467607460868947,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.3314986592819715,
+       "paper_target": 0.58,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.1711197276905731,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": 0.5601714474118032,
+       "paper_target": -0.37,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.9068311770062547,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": -0.022508038585208882,
+       "paper_target": -0.37,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": 0.43927024882354637,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.010467422367824379,
+       "paper_target": 0.01,
+       "paper_table": "5",
+       "scored": true,
+       "log_error": -0.020472922007535293,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "random",
+       "belief",
+       "popularity",
+       "chronological"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": false,
+      "purity_order_actual": [
+       "belief",
+       "chronological",
+       "random",
+       "popularity"
+      ],
+      "purity_order_paper": [
+       "belief",
+       "random",
+       "chronological",
+       "popularity"
+      ],
+      "purity_extremes_match": true
+     }
+    },
+    {
+     "case": "false_helric_fredou",
+     "n_runs": 30,
+     "metric_means": {
+      "chronological": {
+       "phi_avg": 0.0229375,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.650603530597068
+      },
+      "popularity": {
+       "phi_avg": 0.0489375,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.648189809088104
+      },
+      "belief": {
+       "phi_avg": 0.05314583333333334,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.9281328366825853
+      },
+      "random": {
+       "phi_avg": 0.05322916666666667,
+       "phi_max": 0.6,
+       "belief_purity_avg": 0.6489221467682694
+      }
+     },
+     "final_believers_mean": {
+      "chronological": 28.266666666666666,
+      "popularity": 62.3,
+      "belief": 68.43333333333334,
+      "random": 68.33333333333333
+     },
+     "relative_changes": [
+      {
+       "feed": "popularity",
+       "metric": "phi_avg",
+       "relative_change": 1.1335149863760219,
+       "paper_target": 1.23,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": -0.04423073753579465,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "popularity",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "popularity",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.0037099729642550683,
+       "paper_target": 0.31,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.27374400919574676,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_avg",
+       "relative_change": 1.3169845594913716,
+       "paper_target": 0.52,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.4215562465609464,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "belief",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "belief",
+       "metric": "belief_purity_avg",
+       "relative_change": 0.4265720873522232,
+       "paper_target": 0.94,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.3074135482591726,
+       "direction_match": true,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_avg",
+       "relative_change": 1.320617620345141,
+       "paper_target": -0.43,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 1.403952284068666,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      },
+      {
+       "feed": "random",
+       "metric": "phi_max",
+       "relative_change": 0.0,
+       "paper_target": 0.0,
+       "paper_table": "7",
+       "scored": true,
+       "log_error": 0.0,
+       "direction_match": true,
+       "magnitude_within_factor_2": true
+      },
+      {
+       "feed": "random",
+       "metric": "belief_purity_avg",
+       "relative_change": -0.00258434476562944,
+       "paper_target": 0.47,
+       "paper_table": "7",
+       "scored": false,
+       "log_error": -0.38785009073985616,
+       "direction_match": false,
+       "magnitude_within_factor_2": false
+      }
+     ],
+     "ordering": {
+      "phi_avg_order_actual": [
+       "random",
+       "belief",
+       "popularity",
+       "chronological"
+      ],
+      "phi_avg_order_paper": [
+       "popularity",
+       "belief",
+       "chronological",
+       "random"
+      ],
+      "phi_avg_order_match": false,
+      "phi_avg_top_feed_match": false
+     }
+    }
+   ]
+  }
+ ]
+}

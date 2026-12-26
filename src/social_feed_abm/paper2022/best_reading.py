@@ -50,6 +50,16 @@ the means (Table 3).  The defaults again reproduce the readings above exactly:
   ``per_decision`` draws a fresh one for every decision.  Comparing a uniform
   number with a fresh draw succeeds with the draw's expected value, so every
   agent then simply uses ``clipped_normal_mean``.
+
+Feed-pool option (whole-network feed test, declared in
+``experiments/paper2022/WHOLE_NETWORK_FEED_DECLARATION.md``).  The default
+again reproduces the readings above exactly:
+
+* ``feed_pool``: ``followed`` (a feed's candidates come from the viewer's
+  followees), ``whole_network`` (every feed draws on every other agent) or
+  ``whole_network_popularity_random`` (only the popularity and random feeds
+  do; chronological and belief feeds keep followees).  The network is still
+  built and still sets follower counts and the Phi scale.
 """
 
 from __future__ import annotations
@@ -102,6 +112,14 @@ _READING_CHOICES = {
     "exposure_rule": ("retweet_only", "deny_unshared_story"),
     "story_posting": ("every_online_step", "once"),
     "probability_draw": ("per_agent", "per_decision"),
+    "feed_pool": ("followed", "whole_network", "whole_network_popularity_random"),
+}
+
+# Feeds that draw on the whole network under each feed_pool reading.
+WHOLE_NETWORK_FEEDS = {
+    "followed": frozenset(),
+    "whole_network": frozenset(FEEDS),
+    "whole_network_popularity_random": frozenset(("popularity", "random")),
 }
 
 # Indexes into post-level post records: [time, is_story, retweets].
@@ -135,6 +153,7 @@ class Readings:
     p_reshare_sd: Optional[float] = None
     p_reject_sd: Optional[float] = None
     probability_draw: str = "per_agent"
+    feed_pool: str = "followed"
 
     def __post_init__(self) -> None:
         for name, choices in _READING_CHOICES.items():
@@ -864,6 +883,56 @@ def _post(agent: Agent, timestep: int, is_story: bool, post_level: bool) -> None
         agent.posts.append([timestep, is_story, 0])
 
 
+def feed_sources(
+    agents: Sequence[Agent], viewer: Agent, feed: str, readings: Readings
+) -> Sequence[int]:
+    """Accounts whose posts can enter ``viewer``'s ``feed`` (``readings.feed_pool``)."""
+
+    if feed in WHOLE_NETWORK_FEEDS[readings.feed_pool]:
+        return [author_id for author_id, author in enumerate(agents) if author is not viewer]
+    return viewer.neighbours
+
+
+def feed_candidates(
+    agents: Sequence[Agent],
+    viewer: Agent,
+    feed: str,
+    readings: Readings,
+    post_level: bool,
+    timestep: Optional[int] = None,
+) -> List[Tuple[int, Optional[List[Any]]]]:
+    """Every (author_id, post) item one feed view can choose from, before ranking.
+
+    With ``readings.feed_window`` set, only posts made within the last
+    ``feed_window`` timesteps (the current one included) are candidates.
+    """
+
+    window = readings.feed_window
+    if window is not None and timestep is None:
+        raise ValueError("feed_window needs the current timestep")
+    sources = feed_sources(agents, viewer, feed, readings)
+    if post_level:
+        if window is None:
+            return [
+                (author_id, post)
+                for author_id in sources
+                for post in agents[author_id].posts
+            ]
+        cutoff = timestep - window
+        return [
+            (author_id, post)
+            for author_id in sources
+            for post in agents[author_id].posts
+            if post[_TIME] > cutoff
+        ]
+    cutoff = -1 if window is None else max(-1, timestep - window)
+    return [
+        (author_id, None)
+        for author_id in sources
+        if agents[author_id].last_post_time > cutoff
+    ]
+
+
 def _curate(
     agents: Sequence[Agent],
     viewer: Agent,
@@ -882,31 +951,7 @@ def _curate(
 
     if n_posts <= 0:
         return []
-    window = readings.feed_window
-    if window is not None and timestep is None:
-        raise ValueError("feed_window needs the current timestep")
-    if post_level:
-        if window is None:
-            pool = [
-                (author_id, post)
-                for author_id in viewer.neighbours
-                for post in agents[author_id].posts
-            ]  # type: List[Tuple[int, Optional[List[Any]]]]
-        else:
-            cutoff = timestep - window
-            pool = [
-                (author_id, post)
-                for author_id in viewer.neighbours
-                for post in agents[author_id].posts
-                if post[_TIME] > cutoff
-            ]
-    else:
-        cutoff = -1 if window is None else max(-1, timestep - window)
-        pool = [
-            (author_id, None)
-            for author_id in viewer.neighbours
-            if agents[author_id].last_post_time > cutoff
-        ]
+    pool = feed_candidates(agents, viewer, feed, readings, post_level, timestep)
     if not pool:
         return []
     if feed == "random":
