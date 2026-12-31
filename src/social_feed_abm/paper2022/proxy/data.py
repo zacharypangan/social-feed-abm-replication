@@ -21,7 +21,7 @@ from numbers import Real
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from social_feed_abm.acl2017 import PropagationEdge, TreeNode, parse_tree_file
+from ...acl2017 import PropagationEdge, TreeNode, parse_tree_file
 
 
 PROXY_TRACK = "paper_proxy"

@@ -1,0 +1,92 @@
+{
+ "label": "PILOT",
+ "git": "c09785c",
+ "fast": [
+  {
+   "pool": "followed",
+   "q": 0.25,
+   "case": "false_tupac_hiding",
+   "ratio": 0.0,
+   "runs": 20,
+   "seconds_per_run": 0.09847052097320556,
+   "mean_phi": 0.0833125
+  },
+  {
+   "pool": "followed",
+   "q": 0.25,
+   "case": "nonrumor_justin_bieber_loving_himself",
+   "ratio": 2.0,
+   "runs": 20,
+   "seconds_per_run": 0.08480755090713502,
+   "mean_phi": 0.22150000000000003
+  },
+  {
+   "pool": "followed",
+   "q": 0.03,
+   "case": "false_tupac_hiding",
+   "ratio": 0.0,
+   "runs": 20,
+   "seconds_per_run": 0.024190759658813475,
+   "mean_phi": 0.0175625
+  },
+  {
+   "pool": "followed",
+   "q": 0.03,
+   "case": "nonrumor_justin_bieber_loving_himself",
+   "ratio": 2.0,
+   "runs": 20,
+   "seconds_per_run": 0.011960959434509278,
+   "mean_phi": 0.06475
+  },
+  {
+   "pool": "whole_network",
+   "q": 0.25,
+   "case": "false_tupac_hiding",
+   "ratio": 0.0,
+   "runs": 20,
+   "seconds_per_run": 0.09516925811767578,
+   "mean_phi": 4.0628125
+  },
+  {
+   "pool": "whole_network",
+   "q": 0.25,
+   "case": "nonrumor_justin_bieber_loving_himself",
+   "ratio": 2.0,
+   "runs": 20,
+   "seconds_per_run": 0.050560402870178225,
+   "mean_phi": 4.56625
+  },
+  {
+   "pool": "whole_network",
+   "q": 0.03,
+   "case": "false_tupac_hiding",
+   "ratio": 0.0,
+   "runs": 20,
+   "seconds_per_run": 0.09332704544067383,
+   "mean_phi": 2.227125
+  },
+  {
+   "pool": "whole_network",
+   "q": 0.03,
+   "case": "nonrumor_justin_bieber_loving_himself",
+   "ratio": 2.0,
+   "runs": 20,
+   "seconds_per_run": 0.047407567501068115,
+   "mean_phi": 3.9995
+  }
+ ],
+ "full": [
+  {
+   "pool": "followed",
+   "case": "false_tupac_hiding",
+   "runs_x_feeds": 4,
+   "seconds_per_feed_run": 0.16047179698944092
+  },
+  {
+   "pool": "whole_network",
+   "case": "false_tupac_hiding",
+   "runs_x_feeds": 4,
+   "seconds_per_feed_run": 0.27154648303985596
+  }
+ ]
+}
